@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#problem">问题</a></li>
 <li class="lv2"><a href="#harness">Harness</a></li>
 <li class="lv3"><a href="#tools">工具</a></li>
@@ -33,6 +36,7 @@
 <li class="lv3"><a href="#the-lead-assigned-the-team-to-langlandstunnell">负责人把团队调去 Langlands–Tunnell</a></li>
 <li class="lv2"><a href="#conclusions">结论</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>用 Fable 5.2 安全地扩展多智能体团队</h1>
@@ -153,7 +157,7 @@
 <p>这个结果并不排除领域专用 harness 或平台的必要性。例如 Prove2Me 仍可能提升效率，帮助智能体更快编译 Lean 代码，并检索、复用人类已有的结果。</p>
 <p>在某些节点上，人的指导依然有用。智能体往往容易放弃难题，也容易误判难度。早期，助手判断 60 条命题中有 47 条在运行预算内不可行，但团队后来证明其中大部分。此时来自人的鼓励，可以防止智能体过早停手。</p>
 <p><a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents" target="_blank" rel="noopener">精心设计的安全边界</a>，是我们敢于开展这次实验的前提。Claude 可以用我们提供的工具，按它选择的任何方式处理问题，但只能待在没有网络访问的沙箱里，并处于两套独立监控之下。</p>
-<p>我们预计这些方法会快速演进；当这样的团队承担更难的工作时，围绕它们的安全边界也必须跟上。我们相信，安全扩展的多智能体团队，会在未来几年帮助解决我们最具挑战性的一些问题。</p><nav class="postnav"><a class="navcard prev" href="/posts/which-claude-model-should-you-build-with/"><span class="k">← 上一篇</span><span class="t">该用哪个 Claude 模型来构建？Fable、Opus、Sonnet 还是 Haiku</span></a><a class="navcard next" href="/posts/solving-code-review-at-anthropic/"><span class="k">下一篇 →</span><span class="t">Claude Code 团队如何做代码审查</span></a></nav>
+<p>我们预计这些方法会快速演进；当这样的团队承担更难的工作时，围绕它们的安全边界也必须跟上。我们相信，安全扩展的多智能体团队，会在未来几年帮助解决我们最具挑战性的一些问题。</p><nav class="postnav" aria-label="相邻文章"><a class="navcard prev" href="/posts/which-claude-model-should-you-build-with/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">上一篇 · 实战手册</span><span class="nav-title">该用哪个 Claude 模型来构建？Fable、Opus、Sonnet 还是 Haiku</span></span></a><a class="navcard next" href="/posts/solving-code-review-at-anthropic/"><span class="nav-body"><span class="nav-label">下一篇 · 工程实践</span><span class="nav-title">Claude Code 团队如何做代码审查</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">

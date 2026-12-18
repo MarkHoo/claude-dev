@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#earlier-this-year-we-had-a-problem">今年早些时候，我们遇到了一个问题</a></li>
 <li class="lv2"><a href="#making-pr-approval-tunable">让 PR 批准可调</a></li>
 <li class="lv2"><a href="#identifying-safe-changes-by-looking-at-outcomes">通过结果识别安全的变更</a></li>
@@ -28,6 +31,7 @@
 <li class="lv2"><a href="#from-approval-to-merge">从批准到合并</a></li>
 <li class="lv2"><a href="#focusing-on-developer-experience-as-an-empirical-problem">把开发者体验当作一个实证问题</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>我们的 PR 每 45 天翻一番：代码评审如何跟上节奏</h1>
@@ -171,7 +175,7 @@
 </table>
 <p>批准只是其中一部分。持续部署、更快更可靠的评审也在其中。</p>
 <p>我们之所以取得这些结果，部分是因为对开发者体验采取了实证的方法。我们用结果、用数字来看待这个问题。</p>
-<p>我们不信任系统中任何单一部件去做所有事、或指望它理所当然能正常工作。我们通过对评测测试、对照历史数据调优，建立起对这些部件的信心。然后我们确保每一部分周围都有某种护栏，这样我们就知道整个系统正朝正确方向前进。</p><nav class="postnav"><a class="navcard prev" href="/posts/unhobbling-agent-harnesses/"><span class="k">← 上一篇</span><span class="t">给智能体 harness 松绑</span></a><a class="navcard next" href="/posts/the-work-after-you-open-a-pr/"><span class="k">下一篇 →</span><span class="t">开 PR 之后的工作</span></a></nav>
+<p>我们不信任系统中任何单一部件去做所有事、或指望它理所当然能正常工作。我们通过对评测测试、对照历史数据调优，建立起对这些部件的信心。然后我们确保每一部分周围都有某种护栏，这样我们就知道整个系统正朝正确方向前进。</p><nav class="postnav" aria-label="相邻文章"><a class="navcard prev" href="/posts/unhobbling-agent-harnesses/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">上一篇 · 实战手册</span><span class="nav-title">给智能体 harness 松绑</span></span></a><a class="navcard next" href="/posts/the-work-after-you-open-a-pr/"><span class="nav-body"><span class="nav-label">下一篇 · 实战手册</span><span class="nav-title">开 PR 之后的工作</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">

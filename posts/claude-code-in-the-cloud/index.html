@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#three-tasks-one-repository-three-machines">三个任务，一个仓库，三台机器</a></li>
 <li class="lv2"><a href="#under-the-hood-of-a-claude-code-cloud-session">云端 Claude Code 会话的内部机制</a></li>
 <li class="lv2"><a href="#local-or-cloud">本地还是云端？</a></li>
@@ -39,6 +42,7 @@
 <li class="lv2"><a href="#common-questions">常见问题</a></li>
 <li class="lv2"><a href="#start-in-five-minutes">五分钟上手</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>云端 Claude Code：云端会话实战指南</h1>
@@ -322,7 +326,7 @@ claude --teleport &lt;session-id&gt;
 <li>选择仓库和 Default 环境。</li>
 <li>从待办里给 Claude 一个任务，并附一条能证明它完成的命令。</li>
 <li>关掉标签页。稍后用手机查看，然后审查 diff 并在 claude.ai/code 创建拉取请求。</li>
-</ol><nav class="postnav"><a class="navcard prev" href="/posts/building-effective-agent-automations/"><span class="k">← 上一篇</span><span class="t">构建高效的智能体自动化</span></a><a class="navcard next" href="/posts/getting-started-with-claude-code-mods/"><span class="k">下一篇 →</span><span class="t">Claude Code mods 入门</span></a></nav>
+</ol><nav class="postnav" aria-label="相邻文章"><a class="navcard prev" href="/posts/building-effective-agent-automations/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">上一篇 · 智能体</span><span class="nav-title">构建高效的智能体自动化</span></span></a><a class="navcard next" href="/posts/getting-started-with-claude-code-mods/"><span class="nav-body"><span class="nav-label">下一篇 · 教程</span><span class="nav-title">Claude Code mods 入门</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">

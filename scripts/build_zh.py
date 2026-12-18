@@ -92,7 +92,12 @@ def parse_headings(body, slug):
 def toc_html(heads):
     items = [f'<li class="lv{lv}"><a href="#{hid}">{htxt}</a></li>'
              for lv, hid, htxt in heads if lv in (2, 3)]
-    return '<nav class="toc"><div class="toc-h">目录</div><ul>\n' + '\n'.join(items) + '\n</ul></nav>'
+    return ('<div class="toc-panel">\n'
+            '<div class="toc-head"><span class="toc-title">目录</span>'
+            '<span class="toc-pct" id="toc-pct">0%</span></div>\n'
+            '<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>\n'
+            '<nav class="toc" id="toc-list"><ul>\n'
+            + '\n'.join(items) + '\n</ul></nav>\n</div>')
 
 
 def render_zh(body, slug, heads):
@@ -116,18 +121,22 @@ def post_nav(rows, titles, slug):
     """按首页顺序生成上一篇 / 下一篇的标题卡片。"""
     i = next((k for k, r in enumerate(rows) if r['slug'] == slug), -1)
 
-    def card(row, cls, label):
+    def card(row, cls, label, arrow, arrow_first):
         if row is None:
-            return '<div></div>'
-        return (f'<a class="navcard {cls}" href="/posts/{row["slug"]}/">'
-                f'<span class="k">{label}</span>'
-                f'<span class="t">{esc(titles[row["slug"]])}</span></a>')
+            return '<div class="navslot"></div>'
+        arrow_html = f'<span class="nav-arrow">{arrow}</span>'
+        body = (f'<span class="nav-body">'
+                f'<span class="nav-label">{label} · {esc(row["cat_zh"])}</span>'
+                f'<span class="nav-title">{esc(titles[row["slug"]])}</span>'
+                f'</span>')
+        inner = arrow_html + body if arrow_first else body + arrow_html
+        return f'<a class="navcard {cls}" href="/posts/{row["slug"]}/">{inner}</a>'
 
     prev = rows[i - 1] if i > 0 else None
     nxt = rows[i + 1] if 0 <= i < len(rows) - 1 else None
-    return ('<nav class="postnav">'
-            + card(prev, 'prev', '← 上一篇')
-            + card(nxt, 'next', '下一篇 →')
+    return ('<nav class="postnav" aria-label="相邻文章">'
+            + card(prev, 'prev', '上一篇', '←', True)
+            + card(nxt, 'next', '下一篇', '→', False)
             + '</nav>')
 
 

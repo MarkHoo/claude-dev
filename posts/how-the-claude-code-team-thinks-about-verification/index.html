@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#not-all-tests-are-created-equal-3-tests-worth-investing-in">并非所有测试都生而平等：三种值得投入的测试</a></li>
 <li class="lv3"><a href="#e2e-tests">端到端测试</a></li>
 <li class="lv3"><a href="#property-tests-constraints-that-cant-break">属性测试：不可打破的约束</a></li>
@@ -33,6 +36,7 @@
 <li class="lv3"><a href="#turn-misses-into-rules">把漏检变成规则</a></li>
 <li class="lv2"><a href="#good-tests-good-results">好的测试，好的结果</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>Claude Code 团队如何看待验证</h1>
@@ -116,7 +120,7 @@
 <p>规则也需要清理。测试套件、验证步骤和 .md 文件只有在你放任它们时才会增长，所以我们定期整理它们。</p>
 <h2 id="good-tests-good-results">好的测试，好的结果</h2>
 <p>我们发现，给智能体一种用强反馈循环验证自己工作的方法，会带来决定性的差别。把你的验证层当成任何其他系统来对待。让它远离它所评判的改动，用真正对你重要的 bug 给它打分，当它漏掉什么时把教训写下来以免重蹈覆辙，并定期清理这些教训，让它们始终值得运行。</p>
-<p>做到这些，你的工作就从阅读每一份 diff，转变为定义“完成”是什么样子、并审查证据——正是这一点，让你能同时运行很多个 Claude。</p><nav class="postnav"><a class="navcard prev" href="/posts/chaos-loop-claude-docs-launch/"><span class="k">← 上一篇</span><span class="t">用“混沌循环”加固 Claude Docs 发布：数十亿次请求中仅 60 次服务器错误</span></a><a class="navcard next" href="/posts/which-claude-model-should-you-build-with/"><span class="k">下一篇 →</span><span class="t">该用哪个 Claude 模型来构建？Fable、Opus、Sonnet 还是 Haiku</span></a></nav>
+<p>做到这些，你的工作就从阅读每一份 diff，转变为定义“完成”是什么样子、并审查证据——正是这一点，让你能同时运行很多个 Claude。</p><nav class="postnav" aria-label="相邻文章"><a class="navcard prev" href="/posts/chaos-loop-claude-docs-launch/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">上一篇 · 工程实践</span><span class="nav-title">用“混沌循环”加固 Claude Docs 发布：数十亿次请求中仅 60 次服务器错误</span></span></a><a class="navcard next" href="/posts/which-claude-model-should-you-build-with/"><span class="nav-body"><span class="nav-label">下一篇 · 实战手册</span><span class="nav-title">该用哪个 Claude 模型来构建？Fable、Opus、Sonnet 还是 Haiku</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">

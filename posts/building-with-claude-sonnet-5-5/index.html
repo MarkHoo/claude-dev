@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#choosing-between-sonnet-55-and-opus-55">在 Sonnet 5.5 与 Opus 5.5 之间选择</a></li>
 <li class="lv2"><a href="#pricing">定价</a></li>
 <li class="lv2"><a href="#model-details">模型细节</a></li>
@@ -37,6 +40,7 @@
 <li class="lv2"><a href="#availability">可用性</a></li>
 <li class="lv3"><a href="#in-claude-code">在 Claude Code 中</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>基于 Claude Sonnet 5.5 构建</h1>
@@ -321,7 +325,7 @@ did not run and why instead of reporting the change as done.
 </ul>
 <h3 id="in-claude-code">在 Claude Code 中</h3>
 <p>从 Claude Code v2.1.284（TypeScript 版 Agent SDK v0.3.284 或更高）开始，<code>sonnet</code> 别名在 Claude API 上解析为 Sonnet 5.5。它默认以 <code>medium</code> effort 运行，原生的 1M 上下文窗口。你无法在 Claude Code 中为 Sonnet 5.5 关闭思考，effort 决定模型思考多少。Sonnet 5.5 没有快速模式。<code>default</code> 模型仍是 Opus 5.5，所以对范围明确的任务用 <code>/model sonnet</code> 切换。</p>
-<p>我们希望你会喜欢尝试 Sonnet 5.5，并且一如既往地欢迎分享反馈。</p><nav class="postnav"><a class="navcard prev" href="/posts/getting-started-with-claude-code-mods/"><span class="k">← 上一篇</span><span class="t">Claude Code mods 入门</span></a><a class="navcard next" href="/posts/automating-eval-design-and-hillclimbing/"><span class="k">下一篇 →</span><span class="t">用 Claude 自动化评测设计与爬山优化</span></a></nav>
+<p>我们希望你会喜欢尝试 Sonnet 5.5，并且一如既往地欢迎分享反馈。</p><nav class="postnav" aria-label="相邻文章"><a class="navcard prev" href="/posts/getting-started-with-claude-code-mods/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">上一篇 · 教程</span><span class="nav-title">Claude Code mods 入门</span></span></a><a class="navcard next" href="/posts/automating-eval-design-and-hillclimbing/"><span class="nav-body"><span class="nav-label">下一篇 · 实战手册</span><span class="nav-title">用 Claude 自动化评测设计与爬山优化</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">

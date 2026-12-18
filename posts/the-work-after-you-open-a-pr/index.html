@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#the-post-pr-process">PR 之后流程</a></li>
 <li class="lv2"><a href="#on-your-own-prs">你自己的 PR</a></li>
 <li class="lv3"><a href="#getting-started-today-with-code-review">今天就从 <code>/code-review</code> 开始</a></li>
@@ -33,6 +36,7 @@
 <li class="lv3"><a href="#monitoring-and-transitioning-to-enforcement">监控并过渡到强制执行</a></li>
 <li class="lv2"><a href="#things-to-try-this-week">本周可以试的事</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>开 PR 之后的工作</h1>
@@ -359,7 +363,7 @@ rules:
 <li><strong>下一个 PR：</strong> 在一个你信任所有可合入者的仓库里试 <code>/ship</code>，并守在旁边。在另一个终端和 git 检出里，对一个已有 PR 试 <code>/steward</code>。</li>
 <li><strong>周五前：</strong> 建一个小 PR，把你重复最多的一条规则写进 <code>CLAUDE.md</code>、<code>REVIEW.md</code> 或某项技能。提交要自己做，因为 <code>/ship</code> 不会提交规则文件。把这个 PR 和观察模式策略示例分享给团队。</li>
 </ol>
-<p>如果你这么做了，我很想知道哪个规则文件影响最大，以及哪些任务你选择继续自己做。</p><nav class="postnav"><a class="navcard prev" href="/posts/our-prs-doubled-every-45-days/"><span class="k">← 上一篇</span><span class="t">我们的 PR 每 45 天翻一番：代码评审如何跟上节奏</span></a><a class="navcard next" href="/posts/chaos-loop-claude-docs-launch/"><span class="k">下一篇 →</span><span class="t">用“混沌循环”加固 Claude Docs 发布：数十亿次请求中仅 60 次服务器错误</span></a></nav>
+<p>如果你这么做了，我很想知道哪个规则文件影响最大，以及哪些任务你选择继续自己做。</p><nav class="postnav" aria-label="相邻文章"><a class="navcard prev" href="/posts/our-prs-doubled-every-45-days/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">上一篇 · 工程实践</span><span class="nav-title">我们的 PR 每 45 天翻一番：代码评审如何跟上节奏</span></span></a><a class="navcard next" href="/posts/chaos-loop-claude-docs-launch/"><span class="nav-body"><span class="nav-label">下一篇 · 工程实践</span><span class="nav-title">用“混沌循环”加固 Claude Docs 发布：数十亿次请求中仅 60 次服务器错误</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">

@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#what-is-effort">什么是 effort？</a></li>
 <li class="lv2"><a href="#effort-curves">Effort 曲线</a></li>
 <li class="lv2"><a href="#building-with-effort">带着 effort 去构建</a></li>
@@ -29,6 +32,7 @@
 <li class="lv3"><a href="#problem-areas-where-effort-helps">effort 真正起作用的领域</a></li>
 <li class="lv3"><a href="#when-to-use-different-effort-levels-in-claude-code">在 Claude Code 中何时使用不同的 effort 级别</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>使用 Claude Code：如何分配你的精力</h1>
@@ -123,7 +127,7 @@
 <li><strong>Max</strong>：当我希望 Claude 完全自主地开展工作来解决难题时，例如端到端地构建并验证一个应用、在关键软件中发现安全漏洞。</li>
 </ul>
 <p>试试在 Claude Code 里用 <code>/effort</code>，根据任务、甚至在对话中途为 Opus 5.5 和 Fable 5.1 调整 effort，并告诉我这是否符合你的直觉。</p>
-<p><em>¹ 关于这些数字的说明：它们来自我们自己的内部运行，每项任务尝试 5 次，且对 Fable 5.1 关闭了生产环境的安全干预；在 Claude 产品中，Fable 5.1 的安全防护会把部分安全相关请求转交给 Opus。这些安全任务还在无互联网访问的情况下运行，因此这里每项任务的计数与公开排行榜或发布文章中的数字不会吻合。示例解答来自单次运行，其中部分处于中间的 effort 设置。</em></p><nav class="postnav"><a class="navcard prev" href="/posts/what-a-task-costs-on-opus-5-5/"><span class="k">← 上一篇</span><span class="t">Opus 5.5 上一个任务要花多少钱</span></a><a class="navcard next" href="/posts/how-we-made-claude-ai-faster/"><span class="k">下一篇 →</span><span class="t">我们如何在两周内把 claude.ai 提速 3 倍</span></a></nav>
+<p><em>¹ 关于这些数字的说明：它们来自我们自己的内部运行，每项任务尝试 5 次，且对 Fable 5.1 关闭了生产环境的安全干预；在 Claude 产品中，Fable 5.1 的安全防护会把部分安全相关请求转交给 Opus。这些安全任务还在无互联网访问的情况下运行，因此这里每项任务的计数与公开排行榜或发布文章中的数字不会吻合。示例解答来自单次运行，其中部分处于中间的 effort 设置。</em></p><nav class="postnav" aria-label="相邻文章"><a class="navcard prev" href="/posts/what-a-task-costs-on-opus-5-5/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">上一篇 · 实战手册</span><span class="nav-title">Opus 5.5 上一个任务要花多少钱</span></span></a><a class="navcard next" href="/posts/how-we-made-claude-ai-faster/"><span class="nav-body"><span class="nav-label">下一篇 · 工程实践</span><span class="nav-title">我们如何在两周内把 claude.ai 提速 3 倍</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">

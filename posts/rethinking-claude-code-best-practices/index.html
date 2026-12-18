@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#remove-unnecessary-instructions">删掉不必要的指令</a></li>
 <li class="lv2"><a href="#let-auto-mode-approve-commands">让自动模式来批准命令</a></li>
 <li class="lv3"><a href="#know-the-limits-of-auto-mode">了解自动模式的边界</a></li>
@@ -45,6 +48,7 @@
 <li class="lv3"><a href="#start-a-session-from-a-schedule-or-an-event">从计划或事件启动会话</a></li>
 <li class="lv2"><a href="#give-claude-a-bigger-task">给 Claude 一个更大的任务</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>重思 Claude Code 最佳实践</h1>
@@ -895,7 +899,7 @@ echo &quot;Checks failed&quot;
 exit 2
 ~~~
 </code></pre>
-<p>你也可以看看我们<a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">文档里的最佳实践</a>，或者看<a href="https://youtu.be/vlfCjWuv4es" target="_blank" rel="noopener">我的演讲</a>。</p><nav class="postnav"><div></div><a class="navcard next" href="/posts/unhobbling-agent-harnesses/"><span class="k">下一篇 →</span><span class="t">给智能体 harness 松绑</span></a></nav>
+<p>你也可以看看我们<a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">文档里的最佳实践</a>，或者看<a href="https://youtu.be/vlfCjWuv4es" target="_blank" rel="noopener">我的演讲</a>。</p><nav class="postnav" aria-label="相邻文章"><div class="navslot"></div><a class="navcard next" href="/posts/unhobbling-agent-harnesses/"><span class="nav-body"><span class="nav-label">下一篇 · 实战手册</span><span class="nav-title">给智能体 harness 松绑</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">

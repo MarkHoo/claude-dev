@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#get-the-code">获取代码</a></li>
 <li class="lv2"><a href="#overview">概览</a></li>
 <li class="lv2"><a href="#sources">数据源</a></li>
@@ -38,6 +41,7 @@
 <li class="lv3"><a href="#set-the-spending-cap-from-real-runs">根据真实运行设定支出上限</a></li>
 <li class="lv2"><a href="#getting-started">上手</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>构建高效的智能体自动化</h1>
@@ -250,7 +254,7 @@ Follow your run steps in order. Today's edition is titled &quot;Daily brief, &lt
 <p>然后，使用 claude-api 技能：</p>
 <pre><code class="language-prompt">/claude-api managed-agents-onboard https://claude.dev/blog/building-effective-agent-automations/
 </code></pre>
-<p>claude-api 技能会阅读本文、提出一套配置、把文件写到项目中一个 agents/ 文件夹，并用 ant apply 创建资源。把它当作起点，针对你的数据源、目的地或记忆偏好定制这个智能体。</p><nav class="postnav"><a class="navcard prev" href="/posts/solving-code-review-at-anthropic/"><span class="k">← 上一篇</span><span class="t">Claude Code 团队如何做代码审查</span></a><a class="navcard next" href="/posts/claude-code-in-the-cloud/"><span class="k">下一篇 →</span><span class="t">云端 Claude Code：云端会话实战指南</span></a></nav>
+<p>claude-api 技能会阅读本文、提出一套配置、把文件写到项目中一个 agents/ 文件夹，并用 ant apply 创建资源。把它当作起点，针对你的数据源、目的地或记忆偏好定制这个智能体。</p><nav class="postnav" aria-label="相邻文章"><a class="navcard prev" href="/posts/solving-code-review-at-anthropic/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">上一篇 · 工程实践</span><span class="nav-title">Claude Code 团队如何做代码审查</span></span></a><a class="navcard next" href="/posts/claude-code-in-the-cloud/"><span class="nav-body"><span class="nav-label">下一篇 · 实战手册</span><span class="nav-title">云端 Claude Code：云端会话实战指南</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">

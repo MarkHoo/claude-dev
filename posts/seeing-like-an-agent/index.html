@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#improving-elicitation-with-the-askuserquestion-tool">用 AskUserQuestion 工具改进引导式提问</a></li>
 <li class="lv3"><a href="#attempt-1-editing-the-exitplantool">尝试一：改造 ExitPlanTool</a></li>
 <li class="lv3"><a href="#attempt-2-changing-output-format">尝试二：改变输出格式</a></li>
@@ -26,6 +29,7 @@
 <li class="lv2"><a href="#progressive-disclosure-the-claude-code-guide-agent">渐进式披露：Claude Code Guide 智能体</a></li>
 <li class="lv3"><a href="#seeing-like-an-agent-is-an-art-not-a-science">像智能体一样看问题是一门艺术，不是科学</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>像智能体一样看问题：Claude Code 如何设计和调整工具</h1>
@@ -85,7 +89,7 @@
 <p>为模型设计工具，既是一门科学，同样也是一门艺术。它在很大程度上取决于你用的模型、智能体的目标，以及它运行的环境。</p>
 <p>我们最好的建议是什么？频繁做实验，读它的输出，尝试新东西。最重要的是，试着像智能体一样看问题。</p>
 <p><em>今天就上手 <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> 吧。</em></p>
-<p>*<strong>关于作者：</strong> <em>Thariq Shihipar 是 Anthropic 的技术团队成员，从事 Claude Code 相关工作。</em></p><nav class="postnav"><a class="navcard prev" href="/posts/lessons-from-building-claude-code-prompt-caching-is-everything/"><span class="k">← 上一篇</span><span class="t">构建 Claude Code 的经验：提示词缓存就是一切</span></a><div></div></nav>
+<p>*<strong>关于作者：</strong> <em>Thariq Shihipar 是 Anthropic 的技术团队成员，从事 Claude Code 相关工作。</em></p><nav class="postnav" aria-label="相邻文章"><a class="navcard prev" href="/posts/lessons-from-building-claude-code-prompt-caching-is-everything/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">上一篇 · 工程实践</span><span class="nav-title">构建 Claude Code 的经验：提示词缓存就是一切</span></span></a><div class="navslot"></div></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">

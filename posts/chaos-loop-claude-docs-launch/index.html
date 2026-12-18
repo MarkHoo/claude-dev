@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#the-chaos-loop">混沌循环</a></li>
 <li class="lv2"><a href="#making-the-service-legible-to-claude">让服务对 Claude 可读</a></li>
 <li class="lv3"><a href="#a-diagnostic-loop">诊断循环</a></li>
@@ -26,6 +29,7 @@
 <li class="lv2"><a href="#what-it-cost">成本是多少</a></li>
 <li class="lv2"><a href="#trying-this-out">动手试试</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>用“混沌循环”加固 Claude Docs 发布：数十亿次请求中仅 60 次服务器错误</h1>
@@ -127,7 +131,7 @@
 <li>对于任何难以撤销的事，让 Claude 停下来，给你几个选项并附上明确的推荐。</li>
 </ol>
 <p><em>衷心感谢 Docs 团队，他们在同样这三周里落地了数千处编辑器修复；也感谢平台和存储团队构建了这一切所依赖的基础。</em></p>
-<p><strong>延伸阅读。</strong> <a href="/posts/how-we-made-claude-ai-faster/">我们如何在两周内把 claude.ai 提速 3 倍</a>（claude.dev）· <a href="/posts/a-harness-for-every-task-dynamic-workflows-in-claude-code/">为每一项任务打造一套框架：Claude Code 中的动态工作流</a>（claude.dev），关于目标漂移。</p><nav class="postnav"><a class="navcard prev" href="/posts/the-work-after-you-open-a-pr/"><span class="k">← 上一篇</span><span class="t">开 PR 之后的工作</span></a><a class="navcard next" href="/posts/how-the-claude-code-team-thinks-about-verification/"><span class="k">下一篇 →</span><span class="t">Claude Code 团队如何看待验证</span></a></nav>
+<p><strong>延伸阅读。</strong> <a href="/posts/how-we-made-claude-ai-faster/">我们如何在两周内把 claude.ai 提速 3 倍</a>（claude.dev）· <a href="/posts/a-harness-for-every-task-dynamic-workflows-in-claude-code/">为每一项任务打造一套框架：Claude Code 中的动态工作流</a>（claude.dev），关于目标漂移。</p><nav class="postnav" aria-label="相邻文章"><a class="navcard prev" href="/posts/the-work-after-you-open-a-pr/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">上一篇 · 实战手册</span><span class="nav-title">开 PR 之后的工作</span></span></a><a class="navcard next" href="/posts/how-the-claude-code-team-thinks-about-verification/"><span class="nav-body"><span class="nav-label">下一篇 · 工程实践</span><span class="nav-title">Claude Code 团队如何看待验证</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">

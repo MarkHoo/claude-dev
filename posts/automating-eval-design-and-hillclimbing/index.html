@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#eval-design">评测设计</a></li>
 <li class="lv3"><a href="#adversarial-sampling">对抗式采样</a></li>
 <li class="lv2"><a href="#claude-api-build-eval">/claude-api build-eval</a></li>
@@ -31,6 +34,7 @@
 <li class="lv3"><a href="#hillclimbing-for-performance-improvement">以提升性能为目标的爬山优化</a></li>
 <li class="lv2"><a href="#getting-started">上手</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>用 Claude 自动化评测设计与爬山优化</h1>
@@ -157,7 +161,7 @@
 <p>这些子命令可通过 <a href="https://github.com/anthropics/skills/tree/main/skills/claude-api" target="_blank" rel="noopener">claude-api 技能</a>直接在 Claude Code 中使用：</p>
 <p>如果你想针对某个特定问题生成一套评测，运行 <code>/claude-api build-eval</code>。你可以通过提供样例访问权（例如追踪记录）来引导它。Claude 会运用本文分享的指引来设计样例和评分器，并确保你批准样例和评分器。</p>
 <p>如果你已有一套评测，想让 Claude 在其上改进，运行 <code>/claude-api hillclimb</code>，由你的目标引导（例如更好的性能，或在性能保持的前提下更低成本）。Claude 会运用本文分享的指引，在 climbing 过程中检查过拟合，并检查评测本身的 bug，例如把看起来正确的答案判错的评分器或框架错误——既在第一轮之前检查，也在分数停滞时检查。</p>
-<p><em>特别感谢 Misha Khalman 对技能开发的贡献。感谢 Misha Khalman、Michael Segner、Matt Bell、Matt Thanabalan 和 Punit Shah 的评审、贡献与产品支持。</em></p><nav class="postnav"><a class="navcard prev" href="/posts/building-with-claude-sonnet-5-5/"><span class="k">← 上一篇</span><span class="t">基于 Claude Sonnet 5.5 构建</span></a><a class="navcard next" href="/posts/what-a-task-costs-on-opus-5-5/"><span class="k">下一篇 →</span><span class="t">Opus 5.5 上一个任务要花多少钱</span></a></nav>
+<p><em>特别感谢 Misha Khalman 对技能开发的贡献。感谢 Misha Khalman、Michael Segner、Matt Bell、Matt Thanabalan 和 Punit Shah 的评审、贡献与产品支持。</em></p><nav class="postnav" aria-label="相邻文章"><a class="navcard prev" href="/posts/building-with-claude-sonnet-5-5/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">上一篇 · 实战手册</span><span class="nav-title">基于 Claude Sonnet 5.5 构建</span></span></a><a class="navcard next" href="/posts/what-a-task-costs-on-opus-5-5/"><span class="nav-body"><span class="nav-label">下一篇 · 实战手册</span><span class="nav-title">Opus 5.5 上一个任务要花多少钱</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">

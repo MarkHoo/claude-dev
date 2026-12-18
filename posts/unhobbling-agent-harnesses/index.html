@@ -16,7 +16,10 @@
 </nav></div></header>
 <div class="wrap reading">
 <aside class="toc-side">
-<nav class="toc"><div class="toc-h">目录</div><ul>
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">目录</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#patching-a-gap-that-claude-no-longer-has">修补 Claude 已经没有的缺口</a></li>
 <li class="lv3"><a href="#verification-rituals">验证仪式</a></li>
 <li class="lv3"><a href="#redundant-review-steps">冗余的审查步骤</a></li>
@@ -33,6 +36,7 @@
 <li class="lv3"><a href="#overall-guidance">总体指导</a></li>
 <li class="lv3"><a href="#applying-this-guidance">应用这些指导</a></li>
 </ul></nav>
+</div>
 </aside>
 <article class="post">
 <h1>给智能体 harness 松绑</h1>
@@ -162,7 +166,7 @@ $ claude
 <p><em>在我们的客服台基准测试里，审查让每张工单成本降低约 23%，准确率提升约 0.8 个百分点。每根柱子平均了五个提示词模式和三个 harness 模式，每个都是单独注入并测量的。</em></p>
 <p>我们发现这些指南总体有用，但它们未必适用于每一个 harness。要衡量对你自己 harness 的影响，在应用审查建议的改动前后跑一遍评测，比较分数和成本。要发现本指导范围之外的 harness 问题，就让 Claude 来告诉你。</p>
 <p>在无人值守的运行里，给 Claude 一个工具，让它报告任务或环境的问题，比如文件缺失、凭据失效，或者某个工具失败却不报错。这些报告能揭示你原本可能错过的 harness 问题。<code>/claude-api harness-audit</code> 会建议给没有这类工具的无人值守 harness 加上它。如果你的项目保留了这些报告，审查会把它们当作证据。</p>
-<p>随着时间推移，这份指导以及 harness 结构的「金发姑娘」区间，都会随 Claude 能力增强而变化。这些命令会持续更新，以反映我们当下最好的指导，所以你可以继续用它们，把自己的提示词和 harness 校准到 Claude 的能力上。</p><nav class="postnav"><a class="navcard prev" href="/posts/rethinking-claude-code-best-practices/"><span class="k">← 上一篇</span><span class="t">重思 Claude Code 最佳实践</span></a><a class="navcard next" href="/posts/our-prs-doubled-every-45-days/"><span class="k">下一篇 →</span><span class="t">我们的 PR 每 45 天翻一番：代码评审如何跟上节奏</span></a></nav>
+<p>随着时间推移，这份指导以及 harness 结构的「金发姑娘」区间，都会随 Claude 能力增强而变化。这些命令会持续更新，以反映我们当下最好的指导，所以你可以继续用它们，把自己的提示词和 harness 校准到 Claude 的能力上。</p><nav class="postnav" aria-label="相邻文章"><a class="navcard prev" href="/posts/rethinking-claude-code-best-practices/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">上一篇 · 实战手册</span><span class="nav-title">重思 Claude Code 最佳实践</span></span></a><a class="navcard next" href="/posts/our-prs-doubled-every-45-days/"><span class="nav-body"><span class="nav-label">下一篇 · 工程实践</span><span class="nav-title">我们的 PR 每 45 天翻一番：代码评审如何跟上节奏</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
