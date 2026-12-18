@@ -106,7 +106,10 @@ def toc_html(heads):
              for lv, hid, htxt in heads if lv in (2, 3)]
     return ('<div class="toc-panel">\n'
             '<div class="toc-head"><span class="toc-title">目录</span>'
-            '<span class="toc-pct" id="toc-pct">0%</span></div>\n'
+            '<span class="toc-pct" id="toc-pct">0%</span>'
+            '<button class="toc-toggle" type="button" aria-expanded="false" '
+            'aria-controls="toc-list" aria-label="展开目录">'
+            '<span class="toc-caret" aria-hidden="true"></span></button></div>\n'
             '<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>\n'
             '<nav class="toc" id="toc-list"><ul>\n'
             + '\n'.join(items) + '\n</ul></nav>\n</div>')
