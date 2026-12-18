@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使用“混沌循环”强化 Claude Docs 发布：数十亿请求中的 60 次服务器错误 · claude.dev 中文</title>
+<meta name="description" content="Claude Docs 是你、你的队友和 Claude 可以共同协作的文档编辑器。有趣的是，无论来自聊天还是 Claude Code，任何地方的 Claude 会话都能打开同一份文档，实时阅读、写入和评论，就像就在你身边一样。我们在 2026 年 9 月 16 日发布了 Docs。本文关注的是支撑它运行的服务。">
+<link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/chaos-loop-claude-docs-launch/">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/">claude<span>.dev</span> 中文</a>
+<nav class="top-nav">
+<a href="/">全部文章</a>
+<a href="https://claude.dev/" target="_blank" rel="noopener">原站</a>
+<a class="lang-switch" href="/en/posts/chaos-loop-claude-docs-launch/" hreflang="en" lang="en">English</a>
+</nav></div></header>
+<div class="wrap"><article class="post">
+<h1>使用“混沌循环”强化 Claude Docs 发布：数十亿请求中的 60 次服务器错误</h1>
+<div class="postmeta"><span class="tag">工程实践</span><span>Vivek Nair</span><span>2026-11-17</span><span><a href="https://claude.dev/blog/chaos-loop-claude-docs-launch/" target="_blank" rel="noopener">查看原文</a></span></div>
+<nav class="toc"><div class="toc-h">目录</div><ul>
+<li class="lv2"><a href="#the-chaos-loop">混沌循环</a></li>
+<li class="lv2"><a href="#making-the-service-legible-to-claude">让该服务对 Claude 易于理解</a></li>
+<li class="lv3"><a href="#a-diagnostic-loop">诊断循环</a></li>
+<li class="lv3"><a href="#legible-technology-choices">清晰易懂的技术选型</a></li>
+<li class="lv2"><a href="#launch-week">发布周</a></li>
+<li class="lv2"><a href="#why-this-works-now">为什么现在可以这样做</a></li>
+<li class="lv2"><a href="#what-it-cost">所需成本</a></li>
+<li class="lv2"><a href="#trying-this-out">试一试</a></li>
+</ul></nav><p>Claude Docs 是一个文档编辑器，你、你的队友和 Claude 都在其中协同工作。有趣的是，任何地方的 Claude 会话——从聊天到 Claude Code——都可以打开同一份文档，并实时在其中阅读、写入和评论，就在你身边。我们于 2026 年 9 月 16 日发布了 Docs。这篇文章介绍其底层运行的服务。</p>
+<ul>
+<li>发布日期：2026-11-17</li>
+<li>URL：<a href="https://claude.dev/blog/chaos-loop-claude-docs-launch/" target="_blank" rel="noopener">https://claude.dev/blog/chaos-loop-claude-docs-launch/</a></li>
+</ul>
+<hr>
+<p>在 Claude Docs 向公众开放前三周，它还只是运行在一个单节点上的概念验证，仅供 Anthropic 内部的几千人使用。当时我们正向一个极具挑战性的发布日期冲刺，而我们自己的估算显示，最初几天内就会迎来数百万份文档。</p>
+<p>我们于 9 月 16 日上线。截至 9 月 22 日，用户已创建超过 460 万个文档。在 20 亿次请求中，我们仅观察到 60 次服务器错误，也从未需要回滚。整个 Docs 服务运行在大约 50 个内存优化型 Pod 上。</p>
+<p>有两个决定让我们走到了这一步：</p>
+<ul>
+<li><strong>上线规模下的混沌循环。</strong> 我们在预发布环境搭建了一套测试框架，让 Claude 持续运行两周，尝试让服务崩溃。它对基础设施的每个部分进行了负载测试，并修复了任何发生宕机的组件。</li>
+<li><strong>提高系统对 Claude 的可读性。</strong> 只有当系统每一轮迭代都能产生准确的遥测数据时，Claude 才能有效地完成修复闭环。我们很早就决定避免使用任何会以代码难以控制的方式使用内存或 CPU 的运行时（例如带垃圾回收的运行时）。当某个遥测信号显得异常时，Claude 可以轻松将其追溯到某个缺陷或某项具体的设计决策。</li>
+</ul>
+<p>但说实话，这之所以奏效，只是因为我们的前沿模型最近提升了很多（我使用的是一个大致相当于 Claude Fable 5.2 的内部研究模型）。根据我们的经验，它们现在能够在这样一次运行中连续数周坚持同一个目标，这正是帮助我们在紧迫时间表下达到上线规模的原因。</p>
+<h2 id="the-chaos-loop">混沌循环</h2>
+<p>单台机器上的几千名内部用户，完全无法说明该服务能否撑过上线；显然，我们也没有上线流量可用于测试。</p>
+<p>我们需要实证依据，来决定能以多快速度推广上线。于是，在 9 月 4 日，也就是正式发布前约两周，我让 Claude 驱动一个与生产环境一致的预发布集群，每天处理超过 100 万份合成文档，并故意破坏核心组件。然后……我就让它一直跑着（我在本文末尾列出了完整成本）。</p>
+<p>我的配置相当简单。这个循环就是我让一个 <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> 会话持续运行：选择一个场景，运行测试框架，读取遥测数据，提出修复方案，部署到预发布环境，然后重复。这个会话充当协调器，并把大部分工作交给子代理。在最忙碌的一周，通常大约有 11 个子代理同时运行，峰值时达到 30 个。协调器还通过 Slack MCP 与我们内部版本的 <a href="https://claude.com/resources/articles/claude-tag-generally-available-in-slack" target="_blank" rel="noopener">Claude Tag</a> 交流，向 Anthropic 其他扩展过类似服务的基础设施团队学习。他们的代理会排查我们的扩展方案是否会踩到他们已经遇到过的坑。</p>
+<p>有趣的部分在于挑选那些我原以为是自己想多了的场景：</p>
+<ul>
+<li>单日创建 1000 万份新文档</li>
+<li>22,000 个实时连接同时重连</li>
+<li>一个数百人查看的热门文档、一台在加载文档过程中被终止的服务器，以及停滞的数据库</li>
+</ul>
+<p>每一次迭代都一样。我们的测试框架会选择一个功能（例如文档创建），然后将创建操作推至饱和。随后 Claude 使用 Datadog MCP 读取遥测数据，并返回一份简短的选项清单和一项建议。</p>
+<p>如果这项建议易于回滚，Claude 就会编写相应改动，将其部署到预发布环境，并重新运行测试。我们对服务执行的每项操作都设有遥测数据。例如，每条数据库查询都会上报自己的名称，以及扫描的行数与返回的行数，因此 Claude 能够发现存在问题的查询并重写它。</p>
+<p><img alt="一个由八个步骤组成的循环，图例标明 Claude 执行的步骤和由你完成的步骤。上排从左到右：测试框架施加负载，Claude 读取遥测数据，Claude 提出方案，你选择其中一个。下排从右到左：Claude 编写变更，Claude 在独立会话中审查该变更，你批准，Claude 部署到预发布环境，然后回到测试框架。循环内部：立即打开，并检查没有丢失任何已确认的修改。" src="/media/chaos-loop-claude-docs-launch/060110fce9da51e6293c9864b9db6c21d7a0585613d133ec7ce05a74f22fffea.png"></p>
+<p><em>循环的一次迭代，其中由人做出两个决策</em></p>
+<p>在循环开始之前，我告诉 Claude 哪些决策需要我批准；基本上，所有难以撤销的改动都需要，比如更改数据库 schema 或键布局，或者更改文档的存储和物化方式。</p>
+<p>当 Claude 遇到这类情况时，它会停下来问我，通常会附带一个建议，而我最后往往都会批准。schema 变更是我最希望被征求意见的典型场景：通常存在几种合理方案，而且中途调整方向往往代价不小。</p>
+<p>而在整个测试过程中，Claude 必须满足两个不变量：</p>
+<ol>
+<li>文档必须几乎瞬间打开（即使是历史记录很长的文档）</li>
+<li>服务器一旦确认某次修改，测试就必须能证明这次修改仍然存在</li>
+</ol>
+<h2 id="making-the-service-legible-to-claude">让该服务对 Claude 易于理解</h2>
+<p>我的同事 Felix Rieseberg 最近写了一篇<a href="https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/" target="_blank" rel="noopener">关于如何更大胆地使用模型的教程</a>。他的核心观点是，提高你向 Claude 提出请求时的“高度”：说清楚你想要的<em>结果</em>，而不是一项项具体任务。</p>
+<p>因此，你不再要求 Claude 修复一个个单独的崩溃问题，而是要求它让你的应用实现零崩溃。（我们自己的应用还没有完全做到这一点，但我们正是靠这种方式取得了实质进展。）不过，要在这个层面开展工作，你必须先配置好代码库，让 Claude 能够自行获取崩溃报告，并运行一个测试框架来复现每个崩溃问题并验证修复效果。</p>
+<p>对我们来说，最终成果是一个能够支撑上线的服务。为此，我们做了两件事，让这个服务对 Claude 来说尽可能清晰易懂：</p>
+<ul>
+<li><strong>诊断循环。</strong> Claude 在每次迭代中读取遥测数据，并补上它认为缺失的任何内容。</li>
+<li><strong>清晰易懂的技术选型。</strong> 我们选择运行时和依赖项，使 Claude 测得的任何数字都能追溯到我们编写的代码。</li>
+</ul>
+<h3 id="a-diagnostic-loop">诊断循环</h3>
+<p>每一次迭代，Claude 都会读取遥测数据，并补上它认为缺失的任何内容。手工编写遥测代码很繁琐，因此在实际操作中，大多数遥测代码往往要等到系统出问题后才会补上。现在，Claude 会在开发过程中直接把它写好。</p>
+<p>记忆是最好的例子。</p>
+<p>在一次 harness 运行的早期阶段，一个大文档导致其所在 pod 占用了约 3 GB 内存（这个数字看着就不妙）。Claude 第一次尝试修复时，缩减了我们其中一个缓存的容量，以便服务器更早淘汰文档。下一次 harness 运行显示，这些内存其实是被我们的某个依赖项内部的一个<em>独立</em>缓存占用了，于是 Claude 撤掉了这项改动。</p>
+<p>随后，Claude 通过更细粒度的内存分析不断缩小排查范围。最终，它发现每次按键都会将文档复制到多个不同的数据结构中，每次增加几 MB。Claude 将这些结构改为写时复制，因此它们现在共享同一个引用，而不是各自持有一份副本。</p>
+<p>经过大约三天的迭代，那份文档最终达到约 180 MB，而我们对上线所需资源的估计也从 500 多个内存优化型 pod 降至约 50 个。</p>
+<p><img alt="Claude 会逐步添加遥测能力。六个步骤构成一个循环：压测框架对服务施加压力，服务上报遥测数据，Claude 读取数据并追溯到原因。随后 Claude 补上缺失的内容，并以高亮标出；Claude 修复问题或放弃错误猜测，然后部署并重新运行；难以撤销的更改会先交给你确认，再回到压测框架。" src="/media/chaos-loop-claude-docs-launch/a02f11262eb83a0c3bd3938e08015db1f9d520db1220dd90b4205f05559d6cc7.png"></p>
+<p><em>诊断循环</em></p>
+<h3 id="legible-technology-choices">清晰易懂的技术选型</h3>
+<p>我们对服务的运行时和依赖项要求很严格。我们希望 Claude 测得的任何数字都能追溯到我们编写的代码。</p>
+<p>这是因为我们的模型在信号干净时最容易逐步优化到更优结果。我们预计垃圾回收器会引入噪声，因为内存和延迟会随垃圾回收器的调度而波动。</p>
+<p>有两个选择帮助最大。</p>
+<ol>
+<li><strong>我们用 Rust 编写了该服务</strong>。由于没有垃圾回收器，文档占用的所有内存都位于我们定义的结构体中，因此当内存增长时，Claude 可以指出应承担责任的那个结构体，修改它，并观察下一次迭代中内存是否下降。Anthropic 也有很出色的 Go 工具链，但我们并没有对这两种语言做正式对比测评，所以这只是我们使用 Rust 的经验。从我过去做 Go 工作的背景来看，我很欣赏的一点是：代码用完之后，我几乎不需要去考虑内存还会不会滞留。</li>
+<li><strong>我们还把依赖项降到了最少</strong>。每个库都会引入并非我们编写、也难以准确核算的数据结构。对于少数确实需要的库，我们将代码 vendored 到仓库中，以便自己阅读和测量。</li>
+</ol>
+<p>人写 Rust 很难，几年前这会成为选型时的重要顾虑。Claude 能很好地编写 Rust 和大多数其他语言，因此现在这一点已经没那么重要了。</p>
+<p><img alt="我们希望每个数字都能追溯到我们自己编写的代码，因此我们使用了 Rust，并将依赖项降到最低。两条路线。我们选择的路线：Rust 和少量依赖，这样内存都落在我们自己的数据结构中，然后 Claude 找到根因，修复也更容易验证。我们避开的方案——这是押注，而不是验证：垃圾回收和非自研库，这样内存占用无法追踪和解释，信号也会变得更嘈杂，更难追溯到我们的代码。" src="/media/chaos-loop-claude-docs-launch/9168b5a755c326966403a7bee480d1d1a60f1f1a6979ab959ece5a8993fb9930.png"></p>
+<p><em>清晰易懂的技术选型：我们的代码能够解释的记忆，以及它无法解释的记忆</em></p>
+<h2 id="launch-week">发布周</h2>
+<p>该服务在上线规模下运行稳定。首批一百万份文档大约在 30 小时内就涌入，到 9 月 22 日已超过 460 万份。我们在 9 月向生产环境发布了 629 次，且一次都没有回滚。</p>
+<p>上线周的感觉出奇地熟悉。Claude 非常擅长设想服务可能遭遇的各种故障，而且早在上线前就已经为其中大多数做好了预案。我们在预发环境演练过的十个场景中，有七个真的在生产环境中发生了。到那时，测试框架已经让预发环境经历过其中大部分情况，Claude 也已上线了由运行时开关控制的修复。当基础设施的某个部分开始承压时，我们通常只需切换一个开关。</p>
+<h2 id="why-this-works-now">为什么现在可以这样做</h2>
+<p>几个月前，这可能还行不通。较旧的模型在通过 MCP server 读取遥测数据方面没什么问题，但在长循环中迭代十次或二十次后，它们就会开始忘记我们正在优化的目标，最后我还得重新陈述目标。其他 Anthropic 员工把这种现象称为 <a href="/posts/a-harness-for-every-task-dynamic-workflows-in-claude-code/#why-dynamic-workflows">目标漂移</a>。</p>
+<p>我们较新的前沿模型专为长时间运行的工作而设计。Claude 在多次压缩过程中始终遵守我们的所有不变量，我从不需要重复说明它们。</p>
+<p>当然，这么做的不只我们一家。Vercel 借助一种与我们非常相似的受监督智能体循环，<a href="https://vercel.com/blog/making-turborepo-ninety-six-percent-faster-with-agents-sandboxes-and-humans" target="_blank" rel="noopener">让 Turborepo 的速度最高提升了 96%</a>。</p>
+<h2 id="what-it-cost">所需成本</h2>
+<p>按 Claude Fable 5.2 截至 2026 年 11 月的 API 标价计算，从 8 月底到发布日，我大约产生了 12.5 万美元的推理费用。几年前，我估计这样规模的工作需要一支工程师团队花上大约六个月。</p>
+<p>其中大部分用于查看遥测数据、撰写提案、生成修复方案和审查代码。</p>
+<p>关于成本，有几点需要说明：</p>
+<ul>
+<li><strong>我们的发布规模尤其庞大。</strong> 相当一部分预算投入到了只有在这种规模下才有意义的基础设施上，而要理清这些基础设施，也需要更多推理。Claude 必须更深入地思考不断增长的服务体系如何协同工作，以及它们可能以哪些方式发生故障。</li>
+<li><strong>我在摸索流程时也消耗了大量 token。</strong> 在测试这套配置时，这个循环一直在不停地运行。以我现在掌握的信息来看，我觉得我们本来可以只消耗大约一半。</li>
+</ul>
+<h2 id="trying-this-out">试一试</h2>
+<p>这也适用于规模小得多的服务，而且成本应该会低得多。</p>
+<p>为了得到一个大致数字，我估算了一套典型的小型团队技术栈的费用：两个规格适中的 Kubernetes 节点和一个 Postgres 实例。然后，我梳理了从八月底到上线日之间合入的改动，并剔除了这套配置不需要的工作：</p>
+<ul>
+<li>与我们的其他内部服务相契合</li>
+<li>与规模化工作交织在一起的客户端和产品工作</li>
+<li>跨多个 pod 运行</li>
+<li>细粒度限流</li>
+</ul>
+<p>还剩下大约三分之一的更改。</p>
+<p>如果把我们的支出降到那个三分之一水平，并剔除我还在摸索配置时犯下的那些错误，那么在标价不变的情况下，我估计像这次这样为期两周的推广活动大约需要 3,000 到 10,000 美元（我其实还没有真正执行过，所以只是粗略判断）。</p>
+<p>以下步骤假设只有一名工程师，使用 Claude Code，并拥有一个预发布环境和一个可观测性服务商。<a href="https://claude.com/resources/articles/subagents-in-claude-code" target="_blank" rel="noopener">协调器和子代理</a>加快了这一过程，但如果你发现它们每小时消耗的 token 太多，改回单代理模式应该也能取得不错的效果。如果你想试试：</p>
+<ol>
+<li>让 Claude 访问你的遥测数据。大多数可观测性提供商都有可供 Claude 使用的 MCP 服务器。</li>
+<li>让 Claude 编写一个负载脚本，以真实流量十倍的规模冲击服务的预发布副本，并故意制造故障。可以从终止实例、让数据库停摆，以及在流量峰值期间部署开始。然后让 Claude 持续修复所有崩溃的部分。</li>
+<li>选择技术栈时，倾向于选择 Claude 最容易测量的方案。对我们来说，这意味着选择 Rust，并尽可能减少依赖。</li>
+<li>开始之前，写下最重要的技术不变量，并交给 Claude。</li>
+<li>对于任何难以回滚的操作，让 Claude 停下来，给出几个选项，并附上明确建议。</li>
+</ol>
+<p><em>衷心感谢文档团队，他们在同样的三周内完成了数千项编辑器修复；也感谢平台和存储团队，他们构建了支撑这一切的所有基础。</em></p>
+<p><strong>延伸阅读。</strong> <a href="/posts/how-we-made-claude-ai-faster/">我们如何在两周内让 claude.ai 的速度提升 3 倍</a> (claude.dev) · <a href="/posts/a-harness-for-every-task-dynamic-workflows-in-claude-code/">为每项任务配备合适的框架：Claude Code 中的动态工作流</a> (claude.dev)，探讨目标漂移。</p>
+<p class="backlink"><a href="/">← 返回全部文章</a></p>
+</article></div>
+<footer class="bot"><div class="wrap">
+<p>内容抓取自 <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a>，由 AI 翻译为简体中文，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+</div></footer>
+</body>
+</html>

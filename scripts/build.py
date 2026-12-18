@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""生成站点的英文阅读模式，并给中文页面补上语言切换入口。
+
+用法：python3 scripts/build.py
+依赖：pip install markdown
+"""
+import html
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import render  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = 'https://claude-dev-zh.netlify.app'
+MD_EN = os.path.join(ROOT, 'md', 'en')
+EN_DIR = os.path.join(ROOT, 'en')
+
+CARD_RE = re.compile(
+    r'<a class="card" href="/posts/([^/]+)/" data-cat="([^"]+)"'
+    r'.*?<span class="tag">([^<]*)</span><span>[^<]*</span><span>([^<]*)</span>'
+    r'<span>约 (\d+) 分钟</span>', re.S)
+
+HEAD = '''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="alternate" hreflang="zh-CN" href="{alt}">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/en/">claude<span>.dev</span></a>
+<nav class="top-nav">
+<a href="/en/">All articles</a>
+<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
+<a class="lang-switch" href="{alt_path}" hreflang="zh-CN" lang="zh-CN">简体中文</a>
+</nav></div></header>
+'''
+
+FOOT = '''<footer class="bot"><div class="wrap">
+<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+</div></footer>
+'''
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def read_meta():
+    """从中文首页读出文章的排序、分类与阅读时长。"""
+    page = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    rows = []
+    for m in CARD_RE.finditer(page):
+        rows.append({'slug': m.group(1), 'cat': m.group(2), 'cat_zh': m.group(3),
+                     'date': m.group(4), 'minutes': int(m.group(5))})
+    return rows
+
+
+def load_en(slug):
+    text = open(os.path.join(MD_EN, slug + '.md'), encoding='utf-8').read()
+    title, sub, author, date, url, body = render.split_doc(text)
+    author = re.sub(r'\s*\([^)]*\)\s*$', '', author).strip()
+    return title, sub, author, date, url, body
+
+
+def toc_html(heads):
+    items = [f'<li class="lv{lv}"><a href="#{hid}">{htxt}</a></li>'
+             for lv, hid, htxt in heads if lv in (2, 3)]
+    return '<nav class="toc"><div class="toc-h">Contents</div><ul>\n' + '\n'.join(items) + '\n</ul></nav>'
+
+
+def article_page(meta):
+    slug = meta['slug']
+    title, sub, author, date, url, body = load_en(slug)
+    heads = render._headings(body, slug, '/media', '/en/posts')
+    content = render.render_body(body, slug, link='/en/posts', clean=True)
+    page = HEAD.format(
+        title=f'{esc(title)} · claude.dev',
+        desc=esc(sub),
+        alt=f'{SITE}/posts/{slug}/',
+        alt_path=f'/posts/{slug}/',
+    )
+    page += f'<div class="wrap"><article class="post">\n<h1>{esc(title)}</h1>\n'
+    page += (f'<div class="postmeta"><span class="tag">{esc(meta["cat"])}</span>'
+             f'<span>{esc(author)}</span><span>{date}</span>'
+             f'<span><a href="{esc(url)}" target="_blank" rel="noopener">View original</a></span></div>\n')
+    page += toc_html(heads) + '\n'
+    # 与中文版保持同样的头部信息块，切换语言时版面不跳动
+    page += f'<p>{esc(sub)}</p>\n'
+    page += (f'<ul>\n<li>Published: {date}</li>\n'
+             f'<li>URL: <a href="{esc(url)}" target="_blank" rel="noopener">{esc(url)}</a></li>\n</ul>\n<hr>\n')
+    page += content
+    page += '\n<p class="backlink"><a href="/en/">← All articles</a></p>\n</article></div>\n'
+    page += FOOT + '</body>\n</html>\n'
+    return page
+
+
+def index_page(rows):
+    cards = []
+    for r in rows:
+        title, sub, author, date, url, _ = load_en(r['slug'])
+        data_text = ' '.join([title, sub, author, r['cat']]).lower()
+        cards.append(
+            f'<a class="card" href="/en/posts/{r["slug"]}/" data-cat="{esc(r["cat"])}" '
+            f'data-text="{esc(data_text)}"><div class="t">{esc(title)}</div>'
+            f'<div class="d">{esc(sub)}</div><div class="meta"><span class="tag">{esc(r["cat"])}</span>'
+            f'<span>{esc(author)}</span><span>{date}</span>'
+            f'<span>{r["minutes"]} min read</span></div></a>')
+    cats = ['all', 'Playbooks', 'Engineering', 'Agents', 'Tutorials', 'Skills']
+    chips = ''.join(
+        f'<button class="chip{" on" if c == "all" else ""}" data-cat="{c}">'
+        f'{"All" if c == "all" else c}</button>' for c in cats)
+    page = HEAD.format(title='claude.dev · Articles', desc='English articles from claude.dev',
+                       alt=f'{SITE}/', alt_path='/')
+    page += '<div class="wrap">\n<section class="hero">\n<h1>claude.dev articles</h1>\n'
+    page += (f'<p class="sub">Every article from <a href="https://claude.dev/" target="_blank" '
+             f'rel="noopener">claude.dev</a> in the original English, with images and videos kept locally, '
+             f'{len(rows)} articles in all. Press <kbd>/</kbd> to search.</p>\n')
+    page += ('<div class="search"><input id="q" type="search" placeholder="Search title, author, summary…" '
+             'autocomplete="off"><span class="count" id="count"></span></div>\n')
+    page += f'<div class="chips">{chips}</div>\n</section>\n<div class="grid" id="grid">\n'
+    page += '\n'.join(cards) + '\n</div>\n</div>\n'
+    page += FOOT + '<script src="/assets/app.js"></script>\n</body>\n</html>\n'
+    return page
+
+
+SWITCH_EN = '<a class="lang-switch" href="{href}" hreflang="en" lang="en">English</a>'
+ALT_EN = '<link rel="alternate" hreflang="en" href="{url}">'
+
+
+def patch_zh(pages):
+    """给中文页面补上「English」切换入口与 hreflang 声明，并清掉指向不存在标题的目录项。
+
+    pages: [(path, en_href, en_url)]
+    """
+    for path, href, url in pages:
+        src = open(path, encoding='utf-8').read()
+        if 'class="lang-switch"' not in src:
+            link = SWITCH_EN.format(href=href)
+            src, n = re.subn(r'(<a href="https://claude\.dev/"[^>]*>[^<]*</a>)(\n</nav>)',
+                             lambda m: m.group(1) + '\n' + link + m.group(2), src, count=1)
+            if not n:
+                print(f'!! 没找到导航栏: {path}', file=sys.stderr)
+                continue
+        if 'rel="alternate" hreflang="en"' not in src:
+            src = src.replace('<link rel="stylesheet" href="/assets/style.css">',
+                              ALT_EN.format(url=url) + '\n<link rel="stylesheet" href="/assets/style.css">', 1)
+        ids = set(re.findall(r'<h[234] id="([^"]+)"', src))
+        dead = [a for a in re.findall(r'<li class="lv\d"><a href="#([^"]+)"', src) if a not in ids]
+        for a in dead:
+            src = re.sub(r'<li class="lv\d"><a href="#%s">[^<]*</a></li>\n' % re.escape(a), '', src)
+        open(path, 'w', encoding='utf-8').write(src)
+
+
+NOT_FOUND = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found · claude.dev</title>
+<meta name="description" content="404">
+<link rel="alternate" hreflang="zh-CN" href="{site}/404.html">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/en/">claude<span>.dev</span></a>
+<nav class="top-nav">
+<a href="/en/">All articles</a>
+<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
+<a class="lang-switch" href="/404.html" hreflang="zh-CN" lang="zh-CN">简体中文</a>
+</nav></div></header>
+<div class="wrap"><h1>404</h1><p class="sub">This page doesn't exist. <a href="/en/">Back to all articles</a></p></div>
+<footer class="bot"><div class="wrap">
+<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+</div></footer>
+</body>
+</html>
+"""
+
+
+def sitemap(rows):
+    """在原有中文条目后面追加英文条目，原文件其余内容保持不动。"""
+    path = os.path.join(ROOT, 'sitemap.xml')
+    src = open(path, encoding='utf-8').read()
+    src = re.sub(r'\s*<url><loc>[^<]*/en/(?:posts/[^<]*)?</loc>[^<]*</url>', '', src)
+    extra = [f'  <url><loc>{SITE}/en/posts/{r["slug"]}/</loc><lastmod>{r["date"]}</lastmod></url>'
+             for r in rows]
+    extra.append(f'  <url><loc>{SITE}/en/</loc><lastmod>{rows[0]["date"]}</lastmod></url>')
+    return src.replace('</urlset>', '\n'.join(extra) + '\n</urlset>')
+
+
+def main():
+    rows = read_meta()
+    for r in rows:
+        d = os.path.join(EN_DIR, 'posts', r['slug'])
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(article_page(r))
+    os.makedirs(EN_DIR, exist_ok=True)
+    open(os.path.join(EN_DIR, 'index.html'), 'w', encoding='utf-8').write(index_page(rows))
+    open(os.path.join(EN_DIR, '404.html'), 'w', encoding='utf-8').write(NOT_FOUND.format(site=SITE))
+    xml = sitemap(rows)
+    open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(xml)
+
+    pages = [(os.path.join(ROOT, 'index.html'), '/en/', f'{SITE}/en/'),
+             (os.path.join(ROOT, '404.html'), '/en/', f'{SITE}/en/')]
+    for r in rows:
+        pages.append((os.path.join(ROOT, 'posts', r['slug'], 'index.html'),
+                      f'/en/posts/{r["slug"]}/', f'{SITE}/en/posts/{r["slug"]}/'))
+    patch_zh(pages)
+    print(f'生成英文页面 {len(rows)} 篇，中文页面已补语言切换入口')
+
+
+if __name__ == '__main__':
+    main()

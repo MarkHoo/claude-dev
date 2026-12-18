@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code mods 入门 · claude.dev 中文</title>
+<meta name="description" content="从一个空文件夹开始构建你的第一个 Claude Code 扩展，然后看看 API 还能做什么。">
+<link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/getting-started-with-claude-code-mods/">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/">claude<span>.dev</span> 中文</a>
+<nav class="top-nav">
+<a href="/">全部文章</a>
+<a href="https://claude.dev/" target="_blank" rel="noopener">原站</a>
+<a class="lang-switch" href="/en/posts/getting-started-with-claude-code-mods/" hreflang="en" lang="en">English</a>
+</nav></div></header>
+<div class="wrap"><article class="post">
+<h1>Claude Code mods 入门</h1>
+<div class="postmeta"><span class="tag">教程</span><span>Addy Osmani</span><span>2026-10-01</span><span><a href="https://claude.dev/blog/getting-started-with-claude-code-mods/" target="_blank" rel="noopener">查看原文</a></span></div>
+<nav class="toc"><div class="toc-h">目录</div><ul>
+<li class="lv2"><a href="#how-a-mod-works">模组的工作原理</a></li>
+<li class="lv2"><a href="#build-your-first-mod-token-weather">构建你的第一个模组：Token Weather</a></li>
+<li class="lv3"><a href="#the-shortcut-let-claude-build-it">捷径：让 Claude 来构建它</a></li>
+<li class="lv3"><a href="#step-1-create-the-folder">第 1 步：创建文件夹</a></li>
+<li class="lv3"><a href="#step-2-draw-something">第 2 步：绘制一些内容</a></li>
+<li class="lv3"><a href="#step-3-read-real-numbers-and-keep-them-in-state">第 3 步：读取实数并将其保留在 `$.state` 中</a></li>
+<li class="lv3"><a href="#step-4-draw-the-forecast">第 4 步：绘制预测结果</a></li>
+<li class="lv3"><a href="#step-5-validate-and-test">第 5 步：验证并测试</a></li>
+<li class="lv3"><a href="#step-6-share-it">第 6 步：分享它</a></li>
+<li class="lv2"><a href="#sharing-your-mod">分享你的模组</a></li>
+<li class="lv2"><a href="#two-more-mods">另外两个模组</a></li>
+<li class="lv3"><a href="#blast-radius-see-what-a-risky-command-would-change-before-it-runs">影响范围：在执行有风险的命令之前，先查看它会改动哪些内容</a></li>
+<li class="lv3"><a href="#replay-theater-step-through-the-last-turns-edits">Replay Theater：逐步查看上一轮的编辑内容</a></li>
+<li class="lv2"><a href="#four-habits-worth-keeping">四个值得坚持的习惯</a></li>
+<li class="lv2"><a href="#what-will-you-mod">你要修改什么？</a></li>
+<li class="lv3"><a href="#share-what-you-build">分享你的成果</a></li>
+</ul></nav><p>从空文件夹构建你的第一个 Claude Code 扩展，然后看看 API 还能做些什么。</p>
+<ul>
+<li>发布日期：2026-10-01</li>
+<li>URL：<a href="https://claude.dev/blog/getting-started-with-claude-code-mods/" target="_blank" rel="noopener">https://claude.dev/blog/getting-started-with-claude-code-mods/</a></li>
+</ul>
+<hr>
+<p>mod 是一个在你的 <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> 会话中运行的小型 JavaScript 或 TypeScript 文件。它可以监听正在发生的情况、改变 Claude Code 的行为，或在终端或桌面应用中绘制自己的 UI。你无需学习 API 就能试用一个 mod。运行 <code>claude</code>，然后描述你想要的 mod。出现提示时允许热重载，mod 就会在回合结束时显示出来。</p>
+<p>Claude Code 已经允许你大幅调整其行为方式：设置、权限规则、斜杠命令、技能以及状态行。模组则更进一步：它们可以改写或替换 Claude Code 的行为，并绘制自定义 UI。在底层，模组是随插件一起提供的钩子，每个模组都能实时看到你会话中的每一个事件。</p>
+<p>这让 mods 成为让 Claude Code 适配你工作方式的一种方式：你可以添加一个随时查看的读数面板，在那些让你不放心的命令前设置防护，或者按自己阅读变更的习惯构建一个审查视图。</p>
+<p>本指南将从一个空文件夹开始构建一个 <strong>Token Weather</strong> mod：它会把上下文窗口的实时预测绘制在提示词上方，代码大约 80 行。随后，我们将浏览两个更大的 mod，<strong>Blast Radius</strong> 和 <strong>Replay Theater</strong>，展示 API 还能做些什么。这三个 mod 的完整代码都在 <a href="https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods" target="_blank" rel="noopener">anthropics/claude-code-playground</a> 中。</p>
+<p><a href="/media/getting-started-with-claude-code-mods/a4e8983c1c68c9549dbf74a7478c8e2b7932e65d881a978d51a5191e2c7ce5ac.mp4">视频（终端）：Token Weather、Blast Radius 和 Replay Theater 在单个终端会话中依次呈现</a> — 深色终端中三个演示之间的标题卡：Token Weather 的等级条从 Clear（18%）一路升至 Storm（81%），Blast Radius 展示 rm -rf build 及其将删除的 9 个文件，Replay Theater 逐步演示将 greet 重命名为 welcome。</p>
+<p><a href="/media/getting-started-with-claude-code-mods/22d3a880ab0b467434221682c05a569487d8d5c5adb91de208ef24242d36662d.mp4">视频（桌面版）：Token Weather、Blast Radius 和 Replay Theater 在桌面版 Claude Code 中依次展示</a> —— Claude 桌面应用浅色主题 Code 标签页中，同样这三个演示之间的标题卡：Token Weather 的色带从 10% 的 Clear 一路攀升至 77% 的 Storm，Blast Radius 卡片列出 rm -rf build 会删除的 9 个文件，Replay Theater 则逐步演示将 greet 重命名为 welcome。</p>
+<figure class="video-fig"><video controls preload="metadata" playsinline src="/media/getting-started-with-claude-code-mods/1ee841af92c8762c69891048acf16f04442067349d5ae9715970324039765ca0.mp4"></video><figcaption>随着上下文窗口被填满，Token Weather 的状态条变化：18% 时晴朗，67% 时有阵雨，81% 时有风暴 —— 一条单行终端状态条，在三种预报之间循环切换：晴朗用黄色太阳表示，阵雨用蓝色雨伞表示，风暴用粉色闪电表示，每一项都显示各自的 token 数（满额 200k）和一个显示最近几轮的小型柱状图。</figcaption></figure>
+<p><strong>Claude Code 2.1.287 或更高版本。</strong> 模组默认启用，因此无需额外开启任何设置。每次 Claude Code 加载某个模组时，都会将针对你的构建的类型声明写入该模组的 <code>.claude-plugin/types/</code> 文件夹，这些声明就是你所用版本的权威依据。</p>
+<h2 id="how-a-mod-works">模组的工作原理</h2>
+<p>mod 是一种 Claude Code 插件，其行为由 JavaScript 或 TypeScript 模块实现：</p>
+<ul>
+<li>该文件夹是一个普通插件，带有 <code>.claude-plugin/plugin.json</code> 清单。</li>
+<li><code>hooks/hooks.json</code> 指定 <code>modules</code> 下的一个模块。</li>
+<li>该模块导出 <code>register(on, options)</code>。在其中，<code>on(event, matcher?, hook)</code> 添加一个钩子。</li>
+</ul>
+<p>每个钩子都具有相同的结构：</p>
+<pre><code class="language-javascript">on(&quot;tool.call&quot;, { tool: &quot;Bash&quot; }, async ($, e, next) =&gt; {
+  // $    the mods API: ui, session, state, store, fs, process, clock, http, tool, command, model, ...
+  // e    this event's input, as plain data
+  // next passes e to the other plugins and then to Claude Code's own behavior
+  return next(e);
+});
+</code></pre>
+<p>钩子像中间件一样形成一条链。你的钩子运行，<code>next(e)</code> 将事件交给下一个插件，在链条末端，Claude Code 会照常执行它本来就要执行的操作。钩子可以执行以下三种操作之一：</p>
+<p><em>图：事件先经过你的钩子，再经过其他插件，最后到达 Claude Code。每一方都会调用 next(e) 将其继续传递，结果再沿原路返回。作出响应的钩子会直接返回，而不调用 next。</em></p>
+<table>
+<thead>
+<tr>
+<th>动作</th>
+<th>方式</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>观察</strong></td>
+<td><code>const r = await next(e); /* look */ return r</code></td>
+<td>记录每一次文件编辑。在每一轮之后读取一次读数。</td>
+</tr>
+<tr>
+<td><strong>重写</strong></td>
+<td><code>return next({ ...e, command: safer })</code></td>
+<td>改变链路后续部分所看到的内容。</td>
+</tr>
+<tr>
+<td><strong>回答</strong></td>
+<td><code>return { deny: "…" }</code>，不调用 <code>next</code></td>
+<td>拒绝工具调用。由你自己提供命令或工具。</td>
+</tr>
+</tbody>
+</table>
+<p>这些事件涵盖工具调用、提交的提示词、轮次的开始和结束、会话的开始和结束、斜杠命令以及 <code>ui.render</code>：界面绘制时的每一部分。该模块运行在自己的沙箱中，没有 DOM，也没有 Node，因此它外部的一切都要经由 <code>$</code>。</p>
+<p><strong>这与设置钩子有何不同。</strong> <a href="https://claude.com/resources/articles/how-to-configure-hooks" target="_blank" rel="noopener">设置钩子</a> 会为每个事件运行一个 shell 命令，并通过 stdin 和 stdout 传递 JSON。mod 只加载一次，并在会话期间持续存在。它可以保留状态、绘制随事件更新的 UI，并回调 Claude Code：打开窗格、运行进程、注册斜杠命令，或注册模型可以调用的工具。</p>
+<p><strong>Claude Code 自己也在使用它们。</strong> Claude Code 自己的部分功能也是以 mod 形式实现的，包括 AGENTS.md 支持以及对话旁边的 <code>/diff</code> 窗格。它们的源代码和测试位于公开仓库 <a href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener">anthropics/claude-code</a> 的 <code>mods/</code> 路径下，因此你可以从中了解团队是如何构建它们的。</p>
+<h2 id="build-your-first-mod-token-weather">构建你的第一个模组：Token Weather</h2>
+<p>Token Weather 会在每轮对话后读取上下文窗口的占用情况，并在提示符上方绘制一行内容：天气图标、百分比、窗口内已使用的 token 数、最近几轮的小图表，以及上一轮新增了多少。</p>
+<table>
+<thead>
+<tr>
+<th>已用</th>
+<th>预测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低于 25%</td>
+<td>☀ 晴</td>
+</tr>
+<tr>
+<td>25–49%</td>
+<td>☁ 多云</td>
+</tr>
+<tr>
+<td>50–74%</td>
+<td>☂ 阵雨</td>
+</tr>
+<tr>
+<td>75–89%</td>
+<td>☇ 风暴</td>
+</tr>
+<tr>
+<td>90% 及以上</td>
+<td>↯ 即将压缩</td>
+</tr>
+</tbody>
+</table>
+<p>来看一个真实会话中的情况：每一轮都会读取更多文件，状态条也随之从 ☀ Clear 填充到 ☂ Showers，再到 ☇ Storm：</p>
+<p><a href="/media/getting-started-with-claude-code-mods/eccd73c962a5b22578cf5bfd4fa214f6ecd9e602a1cb8df519db737b99932f05.mp4">视频（终端）：完整终端会话中三个回合的 Token Weather：占 200k 窗口的 18%，随后为 67%，再到 81%</a> — 一个深色终端窗口，每一回合都让 Claude 读取更多 Python 文件，而提示词上方的色带从黄色的 Clear 变为蓝色的 Showers，再变为粉色的 Storm。</p>
+<p><a href="/media/getting-started-with-claude-code-mods/96e98ae4d0f6fe3369dbd264e7764764e7b288eeab5b5c246b2acf8c414c235a.mp4">视频（桌面端）：三轮对话中 Claude Code 桌面端的 Token Weather：占 200k 窗口的比例依次为 10%、54% 和 77%</a> —— Claude 桌面应用的浅色 Code 标签页，其中每一轮都要求 Claude 读取更多气象站服务内容、其日志和读数，然后是测试代码；提示框上方的色带则从黄色的 Clear 变为蓝色的 Showers，再变为粉色的 Storm。</p>
+<h3 id="the-shortcut-let-claude-build-it">捷径：让 Claude 来构建它</h3>
+<p>你可以跳过这六个步骤。Claude Code 知道如何编写模组，因此你只需描述想要的模组，让它来完成工作。使用 <code>claude</code> 启动会话，并粘贴下面的提示词：</p>
+<pre><code class="language-text">Make me a Claude Code mod called token-weather: a live forecast of my context window, shown in the band above the prompt.
+
+What it should show, on one line:
+- A weather icon and word for how full the context window is: under 25% ☀ Clear (yellow), 25–49% ☁ Cloudy (cyan), 50–74% ☂ Showers (blue), 75–89% ☇ Storm (magenta), 90% and up ↯ Compact soon (red).
+- The percentage used, then the tokens used out of the window, like &quot;134.4k / 200k&quot;.
+- A small chart of the last 12 turns, drawn with ▁▂▃▄▅▆▇█.
+- How much the last turn added, like &quot;▲ +98.3k last turn&quot;.
+
+It should update after every turn.
+</code></pre>
+<p>Claude 会询问一次是否为本次会话开启热重载。同意后，当 Claude 完成本轮回复时，横幅会出现在提示符上方。从那以后，每次更改都会就地重载，因此你可以继续提出调整要求（“让 Storm 从 70% 开始”“在末尾加上美元成本”），并观察横幅变化。该模组只会在本次会话中加载，其文件夹稍后会被清理，因此若要保留它，请将该文件夹复制出来，然后像安装其他插件一样安装它（<a href="/posts/getting-started-with-claude-code-mods/#step-6-share-it">第 6 步</a>）。</p>
+<p>注意，提示词只描述你希望看到的内容。你无需了解 API 也能撰写一个提示词。Claude Code 内置的 mod 编写指南会说明具体做法：状态应保存在哪里才能在重新加载后继续保留、如何使用 <code>claude plugin validate</code> 检查插件，以及应该挂钩哪些事件。修改 “它应该显示什么” 这些行，它就变成了你的 mod，而不是我们的。</p>
+<p>如果你更想先看看它是如何搭建的，或者想检查 Claude 写了什么，请继续阅读。</p>
+<h3 id="step-1-create-the-folder">第 1 步：创建文件夹</h3>
+<p>请检查你的 Claude Code 版本是否足够新：</p>
+<pre><code class="language-shell">claude --version   # 2.1.287 or later
+</code></pre>
+<p>创建此布局：</p>
+<pre><code class="language-text">token-weather/
+├── .claude-plugin/
+│   ├── plugin.json
+│   └── types/            (written by Claude Code when it loads the mod)
+├── hooks/
+│   ├── hooks.json
+│   └── token-weather.mjs
+├── types/
+│   └── index.d.ts        (added in step 3)
+└── tests/
+    └── token-weather.test.ts   (added in step 5)
+</code></pre>
+<p><code>.claude-plugin/plugin.json</code> 是一个标准的插件清单：</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;token-weather&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;description&quot;: &quot;A live forecast of the context window, drawn above the prompt.&quot;,
+  &quot;author&quot;: { &quot;name&quot;: &quot;You&quot; }
+}
+</code></pre>
+<p><code>hooks/hooks.json</code> 指向该模块。每个 mod 恰好有一个：</p>
+<pre><code class="language-json">{
+  &quot;modules&quot;: [&quot;./token-weather.mjs&quot;]
+}
+</code></pre>
+<h3 id="step-2-draw-something">第 2 步：绘制一些内容</h3>
+<p>紧贴输入框上方的横条是一个名为 <code>AbovePrompt</code> 的组件。Claude Code 本身不会在那里绘制任何内容，因此它是个不错的首个切入点。挂接其 <code>ui.render</code> 事件，并返回一棵元素树：</p>
+<pre><code class="language-javascript">// hooks/token-weather.mjs
+export function register(on) {
+  on(&quot;ui.render&quot;, { component: &quot;AbovePrompt&quot; }, ($, e, next) =&gt; {
+    const { Box, Text } = $.ui.resolve(e);
+    return Box({
+      paddingX: 1,
+      children: [Text({ color: &quot;yellow&quot;, bold: true, children: &quot;☀  Clear skies&quot; })],
+    });
+  });
+}
+</code></pre>
+<p>这些元素并不是全局变量。<code>$.ui.resolve(e)</code> 会返回当前正在绘制的界面所对应的构造函数，因为 Claude Code 绘制的每个界面所支持的集合都略有不同。JSX 同样适用，并使用 <code>h</code> 作为工厂函数。</p>
+<p>启动一个已加载插件的会话：</p>
+<pre><code class="language-shell">claude --plugin-dir ./token-weather
+</code></pre>
+<p>提示输入框上方会显示“☀ 晴空”。保持会话打开。系统会监视该文件夹，因此每次保存都会就地重新加载模块，无需重启。这种快速反馈循环，正是让编写模组充满乐趣的主要原因。</p>
+<p><strong>提示：</strong> 一旦你摸清了结构，就按照 <a href="/posts/getting-started-with-claude-code-mods/#the-shortcut-let-claude-build-it">快捷方式</a> 的方式向 Claude 描述下一个改动。它会将插件写入一个文件夹，使插件在同一会话中热重载。</p>
+<h3 id="step-3-read-real-numbers-and-keep-them-in-state">第 3 步：读取实数并将其保留在 <code>$.state</code> 中</h3>
+<p><code>$.session.usage()</code> 返回与状态行相同的数值。<code>context.tokens</code> 是生成上一次回复时使用的输入，<code>context.window</code> 是模型的上下文窗口，<code>context.percent</code> 是二者之比（前者除以后者）。该调用不产生费用：只有当你请求 <code>breakdown</code> 时，它才会发送一次 token 计数请求。</p>
+<p>会话开始时以及每一轮之后各获取一次读数：</p>
+<pre><code class="language-javascript">on(&quot;session.start&quot;, async ($, e, next) =&gt; {
+  const result = await next(e);
+  await takeReading($);
+  return result;
+});
+
+on(&quot;turn.complete&quot;, async ($, e, next) =&gt; {
+  const result = await next(e);
+  if (!e.agentId) {
+    await takeReading($); // main-loop turns only, not subagents
+  }
+  return result;
+});
+</code></pre>
+<p>两个钩子都会先调用 <code>next(e)</code>，然后再进行观察。两者都不会改变实际发生的情况。</p>
+<p><strong>读数的保存位置。</strong> 模块级的 <code>let readings = []</code> 看起来像是显而易见的选择，但热重载实际上是一次全新加载：<code>register</code> 会再次运行，<code>session.start</code> 会再次触发，而模块变量会被重置。应将历史记录放到 <code>$.state</code> 中。它会在整个会话期间在宿主中保存命名值，并且这些值能在重载后继续存在。</p>
+<pre><code class="language-javascript">// Held by the host, so the history survives a hot reload of this file.
+const readings = { plugin: &quot;token-weather&quot;, key: &quot;readings&quot; };
+
+async function takeReading($) {
+  const { context } = await $.session.usage();
+  if (!context?.window) return;
+  const tokens = context.tokens ?? 0;
+  const percent = context.percent ?? Math.round((tokens / context.window) * 100);
+  const { value: history = [] } = await $.state.get(readings);
+  await $.state.set(readings, [...history, { tokens, window: context.window, percent }].slice(-HISTORY));
+}
+</code></pre>
+<p>状态值在插件的<strong>类型契约</strong>中声明，该契约是清单指向的一个小型 <code>.d.ts</code> 文件。添加 <code>types/index.d.ts</code>：</p>
+<pre><code class="language-typescript">export type TokenWeatherReading = { tokens: number; window: number; percent: number };
+
+declare module &quot;claude-code&quot; {
+  interface PluginState {
+    &quot;token-weather&quot;: { readings: TokenWeatherReading[] };
+  }
+}
+</code></pre>
+<p>然后将 <code>"types": "./types/index.d.ts"</code> 添加到 <code>plugin.json</code>。如果跳过这一步，<code>claude plugin validate</code> 会报错并阻止你继续，错误中会指明修复方法：<code>token-weather.readings is not declared: the manifest's types contract must name it in interface PluginState { … }</code>。</p>
+<p>作为回报，你会自动获得重绘。在渲染 hook 运行期间创建的 <code>$.state.get</code> 会让该绘制订阅更新，因此之后每次 <code>$.state.set</code> 都会重绘该条带。你无需调用 <code>$.ui.invalidate</code>。</p>
+<h3 id="step-4-draw-the-forecast">第 4 步：绘制预测结果</h3>
+<p>下面是完整的模块：</p>
+<pre><code class="language-javascript">// Token Weather: a live forecast of the context window, above the prompt.
+
+const HISTORY = 12;
+const BARS = &quot;▁▂▃▄▅▆▇█&quot;;
+const FORECAST = [
+  { upTo: 25, icon: &quot;☀&quot;, word: &quot;Clear&quot;, color: &quot;yellow&quot; },
+  { upTo: 50, icon: &quot;☁&quot;, word: &quot;Cloudy&quot;, color: &quot;cyan&quot; },
+  { upTo: 75, icon: &quot;☂&quot;, word: &quot;Showers&quot;, color: &quot;blue&quot; },
+  { upTo: 90, icon: &quot;☇&quot;, word: &quot;Storm&quot;, color: &quot;magenta&quot; },
+  { upTo: Infinity, icon: &quot;↯&quot;, word: &quot;Compact soon&quot;, color: &quot;red&quot; },
+];
+
+// Held by the host, so the history survives a hot reload of this file.
+const readings = { plugin: &quot;token-weather&quot;, key: &quot;readings&quot; };
+
+export function register(on) {
+  on(&quot;session.start&quot;, async ($, e, next) =&gt; {
+    const result = await next(e);
+    await takeReading($);
+    return result;
+  });
+
+  on(&quot;turn.complete&quot;, async ($, e, next) =&gt; {
+    const result = await next(e);
+    if (!e.agentId) {
+      await takeReading($); // main-loop turns only, not subagents
+    }
+    return result;
+  });
+
+  on(&quot;ui.render&quot;, { component: &quot;AbovePrompt&quot; }, async ($, e, next) =&gt; {
+    const { value: history = [] } = await $.state.get(readings);
+    if (e.props.hasSurvey || history.length === 0) {
+      return next(e);
+    }
+    const { Box, Text } = $.ui.resolve(e);
+    return band(Box, Text, history, e.props.bodyColumns);
+  });
+}
+
+async function takeReading($) {
+  const { context } = await $.session.usage();
+  if (!context?.window) return;
+  const tokens = context.tokens ?? 0;
+  const percent = context.percent ?? Math.round((tokens / context.window) * 100);
+  const { value: history = [] } = await $.state.get(readings);
+  await $.state.set(readings, [...history, { tokens, window: context.window, percent }].slice(-HISTORY));
+}
+
+function band(Box, Text, history, columns) {
+  const now = history[history.length - 1];
+  const f = FORECAST.find((b) =&gt; now.percent &lt; b.upTo);
+  const parts = [
+    Text({ color: f.color, bold: true, children: `${f.icon}  ${f.word}` }),
+    Text({ children: `  ${now.percent}% of context` }),
+    Text({ dimColor: true, children: `  ${short(now.tokens)} / ${short(now.window)}` }),
+  ];
+  if (columns &gt;= 60) {
+    parts.push(Text({ dimColor: true, children: &quot;   last turns &quot; }));
+    parts.push(Text({ color: f.color, children: sparkline(history) }));
+    if (history.length &gt; 1) {
+      parts.push(Text({ dimColor: true, children: trend(history) }));
+    }
+  }
+  return Box({ flexDirection: &quot;row&quot;, paddingX: 1, children: parts });
+}
+
+function sparkline(history) {
+  const top = Math.max(...history.map((r) =&gt; r.tokens), 1);
+  return history.map((r) =&gt; BARS[Math.floor((r.tokens / top) * (BARS.length - 1))]).join(&quot;&quot;);
+}
+
+function trend(history) {
+  const delta = history[history.length - 1].tokens - history[history.length - 2].tokens;
+  if (delta === 0) return &quot;  steady&quot;;
+  return delta &gt; 0 ? `  ▲ +${short(delta)} last turn` : `  ▼ ${short(-delta)} last turn`;
+}
+
+function short(n) {
+  if (n &gt;= 1_000_000) return `${+(n / 1_000_000).toFixed(1)}M`;
+  if (n &gt;= 1_000) return `${+(n / 1_000).toFixed(1)}k`;
+  return String(n);
+}
+</code></pre>
+<p>有三个细节值得借鉴到你自己的 mod 中：</p>
+<ul>
+<li><strong>组件的 props 定义在 <code>e.props</code> 上。</strong> <code>hasSurvey</code> 表示某个问卷需要这条带区，因此 hook 通过 <code>next(e)</code> 让出该带区。<code>bodyColumns</code> 是该带区的实际宽度；当某个面板停靠在对话记录旁边时，该带区会比终端窄。按这个宽度设置组件树的尺寸。只有 <code>e.component</code>、<code>e.surface</code>、<code>e.requestId</code> 和 <code>e.viewport</code> 位于 <code>e</code> 的顶层。</li>
+<li><strong>没有内容可绘制时，直接跳过。</strong> 返回 <code>next(e)</code> 会将该带区的使用权交还给 Claude Code 和其他 mods。</li>
+<li><strong>使用单宽符号，而不是 emoji。</strong> ☀ ☁ ☂ ☇ ↯ 在每种终端字体中都能对齐。</li>
+</ul>
+<p>保存文件后，正在运行的会话就会识别到它。经过几轮读取大文件的对话后，状态条会从 Clear 变为 Showers，再变为 Storm，就像本节开头的录制内容中所示。</p>
+<h3 id="step-5-validate-and-test">第 5 步：验证并测试</h3>
+<p><code>claude plugin validate</code> 会以与 Claude Code 读取时相同的方式读取清单文件和模块源码，并报告该模块挂钩和调用的内容：</p>
+<pre><code class="language-text">$ claude plugin validate ./token-weather
+  &gt; types ./types/index.d.ts declares state: token-weather.readings
+  &gt; ./token-weather.mjs hooks: session.start, turn.complete, ui.render{component=AbovePrompt}
+  &gt; ./token-weather.mjs calls: $.session.usage (via takeReading), $.state.get, $.state.set (via takeReading), $.ui.resolve
+  &gt; ./token-weather.mjs state writes: token-weather.readings
+  &gt; ./token-weather.mjs state reads: token-weather.readings
+√ Validation passed
+</code></pre>
+<p><code>claude plugin test</code> 会在真实的 Claude Code 运行时上执行插件的 <code>*.test.ts</code> 文件。测试通过 <code>on</code> 注册的钩子会在链中的 mod <em>之后</em>运行，并桩化 Claude Code 本应返回的内容，因此你可以精确控制 <code>$.session.usage()</code> 返回什么：</p>
+<pre><code class="language-typescript">// tests/token-weather.test.ts
+import { describe, expect, test } from &quot;claude-code/testing&quot;;
+
+describe(&quot;token-weather&quot;, () =&gt; {
+  test(&quot;the band follows the context window&quot;, async ($, on) =&gt; {
+    // Hooks registered here run after the mod and stub what Claude Code would answer.
+    let tokens = 36_100;
+    on(&quot;session.start&quot;, ($, e) =&gt; ({ cwd: e.cwd }));
+    on(&quot;session.usage&quot;, () =&gt; ({
+      value: { startedAt: 0, rateLimits: [], context: { tokens, window: 200_000, percent: Math.round(tokens / 2_000) } },
+    }));
+    on(&quot;turn.complete&quot;, () =&gt; ({ text: &quot;&quot; }));
+
+    await $.session.start({ surface: &quot;terminal&quot;, isInteractive: true, cwd: &quot;/work&quot; } as any);
+    const ui = await $.ui.mount({
+      plugin: &quot;token-weather&quot;,
+      surface: &quot;terminal&quot;,
+      component: &quot;AbovePrompt&quot;,
+      props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 120 },
+    } as any);
+    expect(await ui.find({ type: &quot;Text&quot;, text: /Clear/ })).toBeDefined();
+
+    tokens = 134_400;
+    await $.turn.complete({ reason: &quot;answer&quot;, answer: &quot;ok&quot;, durationMs: 1 } as any);
+    expect(await ui.find({ type: &quot;Text&quot;, text: /Showers/ })).toBeDefined();
+    expect(await ui.find({ type: &quot;Text&quot;, text: /67% of context/ })).toBeDefined();
+    expect(await ui.find({ type: &quot;Text&quot;, text: /▲ \+98\.3k last turn/ })).toBeDefined();
+    await ui.unmount();
+  });
+});
+</code></pre>
+<pre><code class="language-text">$ claude plugin test ./token-weather
+(pass) token-weather &gt; the band follows the context window
+ 1 pass
+ 0 fail
+</code></pre>
+<p>该测试还会检查第 3 步中的重绘行为。该条带会在 <code>turn.complete</code> 后更新，而模组从未请求重绘。</p>
+<h3 id="step-6-share-it">第 6 步：分享它</h3>
+<p>模组是一种插件，因此它的发布方式也相同。将其放入一个市场中；这个市场可以简单到只是一个带有 <code>.claude-plugin/marketplace.json</code> 的文件夹：</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;my-mods&quot;,
+  &quot;owner&quot;: { &quot;name&quot;: &quot;You&quot; },
+  &quot;plugins&quot;: [{ &quot;name&quot;: &quot;token-weather&quot;, &quot;source&quot;: &quot;./token-weather&quot; }]
+}
+</code></pre>
+<pre><code class="language-shell">claude plugin marketplace add ./my-mods
+claude plugin install token-weather@my-mods --scope user
+</code></pre>
+<p>要将你的版本与已完成版本进行比较，请参阅 anthropics/claude-code-playground 中的 <a href="https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/token-weather" target="_blank" rel="noopener">完整的 Token Weather mod</a>。</p>
+<h2 id="sharing-your-mod">分享你的模组</h2>
+<p>mod 是 Claude Code 插件，因此你可以像分享其他任何插件一样分享它，不需要额外学习。把这个 mod 放进一个包含 marketplace 文件的 GitHub 仓库，该仓库就会成为你的 marketplace。任何人都可以从中安装，你也可以通过一次普通的 push 来更新它。</p>
+<p>在 Claude Code 中，安装只需三条命令：</p>
+<pre><code class="language-text">/plugin marketplace add your-org/my-mods
+/plugin install token-weather@my-mods
+/reload-plugins
+</code></pre>
+<p>重新加载后，模组会启动。如果没有出现，请重启 Claude Code。</p>
+<p>mod 是在你的机器上、在 Claude Code 内部运行的代码，具有与 Claude Code 相同的访问权限，并且由其发布者而非 Anthropic 编写。因此，安装 mod 时要像安装包一样：先阅读仓库，并且只安装来自你信任之人的 mod。在你运行命令之前，不会安装任何内容。</p>
+<p>Claude 目录接受包含 mod 的插件，你可以在 <a href="https://claude.ai/directory/manage" target="_blank" rel="noopener">claude.ai/directory/manage</a> 提交你的插件，这样人们无需你分享链接也能找到它。</p>
+<h2 id="two-more-mods">另外两个模组</h2>
+<p>Token Weather 只负责观察和绘制。接下来的两个模组则会介入事件、打开窗格并接收输入。</p>
+<p>两者的完整代码都在 anthropics/claude-code-playground 中：<a href="https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/blast-radius" target="_blank" rel="noopener">Blast Radius</a> 和 <a href="https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/replay-theater" target="_blank" rel="noopener">Replay Theater</a>，每个项目都附有 README，说明它是如何构建的。</p>
+<h3 id="blast-radius-see-what-a-risky-command-would-change-before-it-runs">影响范围：在执行有风险的命令之前，先查看它会改动哪些内容</h3>
+<p>当 Claude 使用 <code>rm -rf</code>、<code>git reset --hard</code>、<code>git clean</code>、强制推送或数据库迁移来调用 Bash 时，Blast Radius 会拦截这次调用。它会判断该命令会影响哪些内容，并打开一个包含 <strong>Proceed</strong> 和 <strong>Cancel</strong> 的窗格。按 <code>2</code>，Claude 会收到一条附带原因的拒绝信息。按 <code>1</code>，命令会按原样执行。</p>
+<p><a href="/media/getting-started-with-claude-code-mods/75748f2aa5232025acdbe254ddea99a0b573152035fd289437d2953b8f6061e7.mp4">视频（终端）：Blast Radius 拦截 rm -rf build，并列出它将删除的 9 个文件（1.1 MB）。Cancel 拒绝执行；第二次尝试时，Proceed 执行了该命令。</a> — 一个深色终端，Claude 被要求删除 build 文件夹，带黄色边框的 Blast Radius 窗格显示命令，列出将删除的 build/ 下的文件，并提供带编号的 Proceed 和 Cancel 选项。</p>
+<p><a href="/media/getting-started-with-claude-code-mods/3a6c6f96319a339b88ae1221b1269daab8c9f01c71184630235abed7aa91ef23.mp4">视频（桌面端）：在桌面端，Blast Radius 会暂停 rm -rf build，并列出它将删除的 9 个文件（498 KB）。选择 Cancel 会拒绝执行；第二次尝试时，选择 Proceed 会执行。</a> — Claude 桌面应用的浅色 Code 标签页，用户要求 Claude 清理旧的构建输出；一张黄色边框的 Blast Radius 卡片标出了该命令，列出 build/ 下它将删除的文件，并提供带编号的 Proceed 和 Cancel 选项。</p>
+<p>它使用三个钩子：用于 Bash 的 <code>tool.call</code>，以及用于 <code>Pane</code> 和 <code>AbovePrompt</code> 的 <code>ui.render</code>。其核心是上表中的“answer”动作：</p>
+<pre><code class="language-javascript">on(&quot;tool.call&quot;, { tool: &quot;Bash&quot; }, async ($, e, next) =&gt; {
+  const risk = classify(String(e.command ?? &quot;&quot;));
+  if (risk === null) return next(e);                 // everything else runs as normal
+
+  const report = await measure($, risk, await $.session.cwd());  // git status, git clean -n, du, ...
+  held = { command: e.command, risk, report, decision: null };
+  const opened = await $.ui.open({ id: &quot;blast-radius&quot;, title: &quot;Blast Radius&quot;, focus: true });
+  if (!opened.isPlaced) held.where = &quot;band&quot;;         // too narrow for a pane: draw above the prompt
+
+  while (held.decision === null &amp;&amp; !next.signal.aborted) {
+    await $.process.run([&quot;sleep&quot;, &quot;0.25&quot;]);          // time inside $ calls doesn't count against the hook's time limit
+  }
+  if (held.decision === &quot;proceed&quot;) return next(e);   // let it run
+  return { deny: `Blast Radius held this command: the user pressed Cancel. It would have: ${report.summary}.` };
+});
+</code></pre>
+<p>它教授的内容：</p>
+<ul>
+<li><strong><code>$.process.run</code> 用于试运行。</strong> 报告来自工具自带的命令：<code>git status --porcelain</code>、<code>git clean -n</code>、<code>git log HEAD..origin/main</code>、<code>showmigrations</code>。参数以 argv 数组形式传入，因此路径中的任何内容都不会作为 shell 代码运行。</li>
+<li><strong>暂停调用。</strong> 每次派发时，钩子有 10 秒的独立计时时间；但在 <code>$</code> 调用中等待所花的时间不计入。循环会等待短暂的 <code>sleep</code> 进程，直到某个按钮的 <code>onPress</code> 确定决策；当 <code>next.signal</code> 中止时（你按下了 Esc），它就会放弃等待。</li>
+<li><strong>带快捷键的按钮。</strong> <code>Button({ label: "Proceed", hotkey: "1", onPress })</code> 可通过点击、Tab 和 Enter，或数字键操作。</li>
+<li><strong>降级为带状显示。</strong> 当终端足够宽时，会在对话记录旁停靠一个窗格。当 <code>$.ui.open</code> 应答 <code>isPlaced: false</code> 时，同一份报告会绘制在提示框上方：</li>
+</ul>
+<p><img alt="一个没有侧边栏的终端：提示符上方一个黄色边框的框显示该命令、该命令将丢弃的两个存在未提交更改的文件，以及带编号的 Proceed 和 Cancel 选项。" src="/media/getting-started-with-claude-code-mods/ac53d89fc2dbe36603c30639b12fdc7edcfba5072b9b417e656a65a2d196cc37.png"></p>
+<p><em>当终端宽度为 120 列时，Blast Radius 会在提示符上方的条带区域呈现其针对 git reset --hard 的报告</em></p>
+<p>这是一道安全网，而不是权限系统。它只读取命令文本，因此 <code>$(…)</code>、别名以及调用 <code>rm</code> 的脚本都会绕过它。要实现硬性阻断，请使用权限规则。</p>
+<h3 id="replay-theater-step-through-the-last-turns-edits">Replay Theater：逐步查看上一轮的编辑内容</h3>
+<p>在一轮对话进行期间，Replay Theater 会记录每一次 Edit 和 Write 调用：包括文件以及修改前后的文本。该轮结束后，输入框上方会出现一条提示。按 <code>r</code>（或输入 <code>/replay</code>），一个面板会按 diff 逐个回放这些编辑，并带有一排编号步骤以及 <strong>Prev</strong>、<strong>Next</strong> 和 <strong>Close</strong> 按钮。</p>
+<p><a href="/media/getting-started-with-claude-code-mods/e616623b87187bf2439108f0f566448fa74f8cfee6fd5b4c5d8703da2ce4e331.mp4">视频（终端）：Replay Theater：跨 3 个文件的 5 次编辑重命名后的提示，以及窗格中的第 1 至第 5 步</a> — 一段深色终端记录，显示红色和绿色的 diff，将 greet 重命名为 welcome；提示符上方有一条洋红色的 Replay 提示；随后出现一个洋红色边框的窗格，一次展示一个 diff，逐步浏览这些编辑，并带有 Prev、Next 和 Close 按钮。</p>
+<p><a href="/media/getting-started-with-claude-code-mods/3cda5555b57901647c1c4001055481b38482816c883a68ea3a5245e5a4bf8fad.mp4">视频（桌面端）：桌面端 Replay Theater：跨 4 个文件完成包含 6 处编辑的重命名后的提示，以及窗格中的第 1 至第 6 步</a> — Claude 桌面应用的浅色 Code 标签页中，Claude 跨 4 个文件将 greet 重命名为 welcome；输入框上方出现一条带 Replay 按钮的洋红色 Replay 提示；随后，一个带洋红色边框的窗格逐步演示这些编辑，每次显示一处差异，并带有 Prev、Next 和 Close 按钮。</p>
+<p>它绝不会阻止或修改编辑内容。它只是观察：</p>
+<pre><code class="language-javascript">on(&quot;tool.call&quot;, async ($, e, next) =&gt; {
+  if (EDIT_TOOLS.has(e.tool)) state.pending.push(...(await stepsFor($, e)));  // old/new text → diff
+  return next(e);                                                              // the edit runs untouched
+});
+
+on(&quot;turn.start&quot;, ($, e, next) =&gt; { if (!e.agentId) state.pending = []; return next(e); });
+
+on(&quot;turn.complete&quot;, async ($, e, next) =&gt; {
+  const r = await next(e);
+  if (!e.agentId &amp;&amp; state.pending.length) state.replay = state.pending;       // one replay per turn
+  return r;
+});
+
+on(&quot;session.start&quot;, async ($, e, next) =&gt; {
+  const r = await next(e);
+  await $.command.register({ name: &quot;replay&quot;, description: &quot;Step through the last turn's file edits&quot; });
+  return r;
+});
+on(&quot;command.run&quot;, { command: &quot;replay&quot; }, async ($, e) =&gt; ({ text: (await openReplay($)) ? &quot;Replaying&quot; : &quot;No edits&quot; }));
+</code></pre>
+<p>它讲授的内容：</p>
+<ul>
+<li><strong>事件配对。</strong> <code>turn.start</code> 和 <code>turn.complete</code> 将编辑操作界定为每轮一次回放，<code>e.agentId</code> 则确保子代理轮次不进入该分组。</li>
+<li><strong>注册斜杠命令。</strong> 在 <code>session.start</code> 中注册 <code>$.command.register</code>，然后在 <code>command.run</code> 上响应它。</li>
+<li><strong>读取文件。</strong> 对于 Write 操作，<code>$.fs.read</code> 会在写入生效前一刻获取旧内容，因此得到的 diff 真实可靠。</li>
+<li><strong>位置由界面层决定。</strong> 在全屏模式下，窗格停靠在右侧。在 80 列宽度下，它会在提示区上方以内联方式打开。无论哪种方式，该模块都会绘制相同的树状结构。</li>
+</ul>
+<p><img alt="一个竖长的终端窗口，提示符上方有一个洋红色边框的框：编号步骤条、文件 greet.js、一行 diff，以及 Prev、Next 和 Close 按钮。" src="/media/getting-started-with-claude-code-mods/bb2b908077c752f4e43672b5d5e7b0d262756bf27303d0884634cd142487f996.png"></p>
+<p><em>以 80 列宽度呈现、内联绘制在提示词上方的 Replay Theater</em></p>
+<h2 id="four-habits-worth-keeping">四个值得坚持的习惯</h2>
+<ul>
+<li><strong>善用 Claude Code 为你生成的类型。</strong> 每次加载你的 mod 时，Claude Code 都会把用于当前构建的类型声明写入该 mod 的 <code>.claude-plugin/types/</code> 文件夹，因此你的编辑器和 <code>tsc -p</code> 无需任何额外步骤即可协同工作。它们可作为所有事件、<code>$</code> 上的每个方法以及每个元素 props 的参考依据。</li>
+<li><strong>从 <code>e.props</code> 读取 props。</strong> <code>hasSurvey</code>、<code>bodyColumns</code> 等其余属性都在那里，而不在 <code>e</code> 本身上。</li>
+<li><strong>为热重载做好设计。</strong> 每次保存都会再次运行 <code>register</code> 和 <code>session.start</code>，因此要把数据放在 <code>$.state</code> 中，而不是模块变量里。</li>
+<li><strong>绘图没有显示时，查看日志。</strong> 运行 <code>claude --debug</code>，查找类似“某个钩子返回了未通过校验的树结构”的日志行。</li>
+</ul>
+<h2 id="what-will-you-mod">你要修改什么？</h2>
+<p>这里的三个改造分别源自一个问题：<em>我的上下文用了多少？</em>、<em>这条命令接下来要删除什么？</em>，以及 <em>Claude 刚刚改了什么？</em>你的问题会有所不同，而这正是重点。可以从以下一些思路开始：</p>
+<ul>
+<li>一个来自 <code>$.session.usage()</code> 的成本或限流计量器，以带有 <code>$.ui.status</code> 的状态行形式呈现</li>
+<li>一个 <code>prompt.submit</code> hook，把你团队的规范添加到每个提示词中</li>
+<li>一个列出 Claude 本次会话读取过哪些文件的窗格，作为它已看过内容的实时地图</li>
+<li>一个专注计时器，当较长回合结束时会发送一条包含 <code>$.ui.toast</code> 的 toast 通知</li>
+<li>一个针对你的技术栈调校的 <code>tool.call</code> 防护机制，例如生产环境 kubectl 上下文或 <code>terraform apply</code></li>
+</ul>
+<h3 id="share-what-you-build">分享你的成果</h3>
+<p>做了一个你现在每天都在用的 mod？把它连同运行时的 GIF 或截图发布到 X 或 LinkedIn，让其他开发者看到它能做到什么。把这个插件发布到插件市场（<a href="/posts/getting-started-with-claude-code-mods/#sharing-your-mod">分享你的 mod</a>）并附上链接，这样任何喜欢它的人都能用三条命令安装它。</p>
+<p class="backlink"><a href="/">← 返回全部文章</a></p>
+</article></div>
+<footer class="bot"><div class="wrap">
+<p>内容抓取自 <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a>，由 AI 翻译为简体中文，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+</div></footer>
+</body>
+</html>
