@@ -4,6 +4,7 @@
 用法：python3 scripts/build.py
 依赖：pip install markdown
 """
+import hashlib
 import html
 import os
 import re
@@ -16,6 +17,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://claude-dev-zh.netlify.app'
 MD_EN = os.path.join(ROOT, 'md', 'en')
 EN_DIR = os.path.join(ROOT, 'en')
+
+
+def asset_url(name):
+    """给静态资源加内容 hash 版本号，避免浏览器继续使用强缓存的旧 CSS/JS。"""
+    data = open(os.path.join(ROOT, 'assets', name), 'rb').read()
+    return f'/assets/{name}?v=' + hashlib.md5(data).hexdigest()[:10]
+
+
+CSS_URL = asset_url('style.css')
+APP_JS_URL = asset_url('app.js')
 
 CARD_RE = re.compile(
     r'<a class="card" href="/posts/([^/]+)/" data-cat="([^"]+)"'
@@ -30,7 +41,7 @@ HEAD = '''<!doctype html>
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="alternate" hreflang="zh-CN" href="{alt}">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="{css}">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -85,6 +96,7 @@ def article_page(meta):
         desc=esc(sub),
         alt=f'{SITE}/posts/{slug}/',
         alt_path=f'/posts/{slug}/',
+        css=CSS_URL,
     )
     page += f'<div class="wrap"><article class="post">\n<h1>{esc(title)}</h1>\n'
     page += (f'<div class="postmeta"><span class="tag">{esc(meta["cat"])}</span>'
@@ -117,7 +129,7 @@ def index_page(rows):
         f'<button class="chip{" on" if c == "all" else ""}" data-cat="{c}">'
         f'{"All" if c == "all" else c}</button>' for c in cats)
     page = HEAD.format(title='claude.dev · Articles', desc='English articles from claude.dev',
-                       alt=f'{SITE}/', alt_path='/')
+                       alt=f'{SITE}/', alt_path='/', css=CSS_URL)
     page += '<div class="wrap">\n<section class="hero">\n<h1>claude.dev articles</h1>\n'
     page += (f'<p class="sub">Every article from <a href="https://claude.dev/" target="_blank" '
              f'rel="noopener">claude.dev</a> in the original English, with images and videos kept locally, '
@@ -126,7 +138,7 @@ def index_page(rows):
              'autocomplete="off"><span class="count" id="count"></span></div>\n')
     page += f'<div class="chips">{chips}</div>\n</section>\n<div class="grid" id="grid">\n'
     page += '\n'.join(cards) + '\n</div>\n</div>\n'
-    page += FOOT + '<script src="/assets/app.js"></script>\n</body>\n</html>\n'
+    page += FOOT + f'<script src="{APP_JS_URL}"></script>\n</body>\n</html>\n'
     return page
 
 
@@ -149,8 +161,8 @@ def patch_zh(pages):
                 print(f'!! 没找到导航栏: {path}', file=sys.stderr)
                 continue
         if 'rel="alternate" hreflang="en"' not in src:
-            src = src.replace('<link rel="stylesheet" href="/assets/style.css">',
-                              ALT_EN.format(url=url) + '\n<link rel="stylesheet" href="/assets/style.css">', 1)
+            src = src.replace(f'<link rel="stylesheet" href="{CSS_URL}">',
+                              ALT_EN.format(url=url) + f'\n<link rel="stylesheet" href="{CSS_URL}">', 1)
         ids = set(re.findall(r'<h[234] id="([^"]+)"', src))
         dead = [a for a in re.findall(r'<li class="lv\d"><a href="#([^"]+)"', src) if a not in ids]
         for a in dead:
@@ -166,7 +178,7 @@ NOT_FOUND = """<!doctype html>
 <title>Page not found · claude.dev</title>
 <meta name="description" content="404">
 <link rel="alternate" hreflang="zh-CN" href="{site}/404.html">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="{css}">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -204,7 +216,12 @@ def main():
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(article_page(r))
     os.makedirs(EN_DIR, exist_ok=True)
     open(os.path.join(EN_DIR, 'index.html'), 'w', encoding='utf-8').write(index_page(rows))
-    open(os.path.join(EN_DIR, '404.html'), 'w', encoding='utf-8').write(NOT_FOUND.format(site=SITE))
+    open(os.path.join(EN_DIR, '404.html'), 'w', encoding='utf-8').write(
+        NOT_FOUND.format(site=SITE, css=CSS_URL))
+    p404 = os.path.join(ROOT, '404.html')
+    src = open(p404, encoding='utf-8').read()
+    open(p404, 'w', encoding='utf-8').write(
+        re.sub(r'/assets/style\.css(?:\?v=[^"]*)?', CSS_URL, src))
     xml = sitemap(rows)
     open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write(xml)
 

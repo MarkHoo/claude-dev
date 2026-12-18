@@ -6,6 +6,7 @@
 用法：python3 scripts/build_zh.py
 依赖：pip install markdown
 """
+import hashlib
 import html
 import os
 import re
@@ -20,6 +21,17 @@ SITE = 'https://claude-dev-zh.netlify.app'
 MD = os.path.join(ROOT, 'md')
 POSTS = os.path.join(ROOT, 'posts')
 
+
+def asset_url(name):
+    """给静态资源加内容 hash 版本号，避免浏览器继续使用强缓存的旧 CSS/JS。"""
+    data = open(os.path.join(ROOT, 'assets', name), 'rb').read()
+    return f'/assets/{name}?v=' + hashlib.md5(data).hexdigest()[:10]
+
+
+CSS_URL = asset_url('style.css')
+APP_JS_URL = asset_url('app.js')
+TOC_JS_URL = asset_url('toc.js')
+
 HEAD = '''<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -28,7 +40,7 @@ HEAD = '''<!doctype html>
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="alternate" hreflang="en" href="{alt}">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="{css}">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -150,6 +162,7 @@ def article_page(meta, rows, titles):
         desc=esc(sub),
         alt=f'{SITE}/en/posts/{slug}/',
         alt_path=f'/en/posts/{slug}/',
+        css=CSS_URL,
     )
     page += '<div class="wrap reading">\n'
     page += f'<aside class="toc-side">\n{toc_html(heads)}\n</aside>\n'
@@ -163,7 +176,7 @@ def article_page(meta, rows, titles):
     page += content
     page += post_nav(rows, titles, slug)
     page += '\n<p class="backlink"><a href="/">← 全部文章</a></p>\n</article></div>\n'
-    page += FOOT + '<script src="/assets/toc.js"></script>\n</body>\n</html>\n'
+    page += FOOT + f'<script src="{TOC_JS_URL}"></script>\n</body>\n</html>\n'
     return page
 
 
@@ -186,13 +199,13 @@ def index_page(rows):
         f'{zh[c]}</button>' for c in cats)
     page = HEAD.format(title='claude.dev · 文章合集',
                        desc='claude.dev 全部文章的中文翻译',
-                       alt=f'{SITE}/en/', alt_path='/en/')
+                       alt=f'{SITE}/en/', alt_path='/en/', css=CSS_URL)
     page += '<div class="wrap">\n<section class="hero">\n'
     page += ('<div class="search"><input id="q" type="search" placeholder="搜索标题、作者、摘要…" '
              'autocomplete="off"><span class="count" id="count"></span></div>\n')
     page += f'<div class="chips">{chips}</div>\n</section>\n<div class="grid" id="grid">\n'
     page += '\n'.join(cards) + '\n</div>\n</div>\n'
-    page += FOOT + '<script src="/assets/app.js"></script>\n</body>\n</html>\n'
+    page += FOOT + f'<script src="{APP_JS_URL}"></script>\n</body>\n</html>\n'
     return page
 
 
