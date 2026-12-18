@@ -3,22 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Claude Code 团队如何做代码审查 · claude.dev 中文</title>
+<title>Claude Code 团队如何做代码审查 · claude.dev</title>
 <meta name="description" content="当智能体产出的代码量这么大时，该怎么审？在 Claude Code 团队，我们先把覆盖率和审查深度做足，然后开始优化「在不提高回滚率和事故率的前提下，所需的人工审查时间」这个最小值。">
 <link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/solving-code-review-at-anthropic/">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/">claude<span>.dev</span> 中文</a>
+<a class="brand" href="/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/">全部文章</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">原站</a>
 <a class="lang-switch" href="/en/posts/solving-code-review-at-anthropic/" hreflang="en" lang="en">English</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>Claude Code 团队如何做代码审查</h1>
-<div class="postmeta"><span class="tag">工程实践</span><span>Addy Osmani、Morgan Westlee Lunt、Qing Wang</span><span>2026-10-15</span><span><a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">查看原文</a></span></div>
+<div class="wrap reading">
+<aside class="toc-side">
 <nav class="toc"><div class="toc-h">目录</div><ul>
 <li class="lv2"><a href="#rethinking-the-purpose-of-code-review">重新思考代码审查的目的</a></li>
 <li class="lv2"><a href="#the-scarce-resource-human-time-and-attention">稀缺资源：人的时间与注意力</a></li>
@@ -43,6 +40,10 @@
 <li class="lv3"><a href="#merge-and-after">合并及之后</a></li>
 <li class="lv2"><a href="#where-this-is-going">走向何方</a></li>
 </ul></nav>
+</aside>
+<article class="post">
+<h1>Claude Code 团队如何做代码审查</h1>
+<div class="postmeta"><span class="tag">工程实践</span><span>Addy Osmani、Morgan Westlee Lunt、Qing Wang</span><span>2026-10-15</span><span><a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">查看原文</a></span></div>
 <p>当智能体产出的代码量这么大时，该怎么审？在 Claude Code 团队，我们先把覆盖率和审查深度做足，然后开始优化「在不提高回滚率和事故率的前提下，所需的人工审查时间」这个最小值。</p>
 <ul>
 <li>发布于：2026-10-15</li>
@@ -213,11 +214,12 @@
 <p>Code Review 的<a href="https://claude.com/resources/articles/code-review" target="_blank" rel="noopener">发布公告</a>说，批准 pull request 仍然由人决定；产品只贴出发现，不贴出批准。我们自己的仓库走得更远，允许负责人决定<a href="/posts/our-prs-doubled-every-45-days/">哪些低风险变更仅凭自动检查即可合并</a>，而且这条界线还在不断移动。</p>
 <p>当审查漏掉东西时，我们会问模型当时眼前缺了什么，然后把补上写进 <code>CLAUDE.md</code>、一项技能或一条新检查里。目标没有变：每次变更花更少的人力时间，且不比以前有更多回滚。</p>
 <p>如果你的团队让智能体开 pull request，我们很想听听你们已经自动化了哪些检查、哪些仍需要人，以及你们觉得我们哪里搞错了。</p>
-<p><em>感谢 Emma Webb、Michael Segner 和 Amie Rotherham 的审阅。</em></p>
+<p><em>感谢 Emma Webb、Michael Segner 和 Amie Rotherham 的审阅。</em></p><nav class="postnav"><a class="navcard prev" href="/posts/safely-scaling-multi-agent-teams-with-fable-5-2/"><span class="k">← 上一篇</span><span class="t">用 Fable 5.2 安全地扩展多智能体团队</span></a><a class="navcard next" href="/posts/building-effective-agent-automations/"><span class="k">下一篇 →</span><span class="t">构建高效的智能体自动化</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>本站为简体中文人工重译版，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+<p>仅供个人学习阅读，版权归 Anthropic 及原作者所有</p>
 </div></footer>
+<script src="/assets/toc.js"></script>
 </body>
 </html>

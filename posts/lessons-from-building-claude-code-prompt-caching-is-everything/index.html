@@ -3,22 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>构建 Claude Code 的经验：提示词缓存就是一切 · claude.dev 中文</title>
+<title>构建 Claude Code 的经验：提示词缓存就是一切 · claude.dev</title>
 <meta name="description" content="在 Claude Code 中优化提示词缓存的最佳实践，包括如何最有效地组织提示词、使用工具，以及如何叠加上下文压缩。">
 <link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/lessons-from-building-claude-code-prompt-caching-is-everything/">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/">claude<span>.dev</span> 中文</a>
+<a class="brand" href="/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/">全部文章</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">原站</a>
 <a class="lang-switch" href="/en/posts/lessons-from-building-claude-code-prompt-caching-is-everything/" hreflang="en" lang="en">English</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>构建 Claude Code 的经验：提示词缓存就是一切</h1>
-<div class="postmeta"><span class="tag">工程实践</span><span>Thariq Shihipar</span><span>2026-04-30</span><span><a href="https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/" target="_blank" rel="noopener">查看原文</a></span></div>
+<div class="wrap reading">
+<aside class="toc-side">
 <nav class="toc"><div class="toc-h">目录</div><ul>
 <li class="lv2"><a href="#lay-out-your-prompt-for-caching">为缓存排布提示词</a></li>
 <li class="lv2"><a href="#use-messages-for-updates">用消息传递更新</a></li>
@@ -30,6 +27,10 @@
 <li class="lv3"><a href="#the-solution-cache-safe-forking">解决方案：缓存安全的分叉</a></li>
 <li class="lv2"><a href="#lessons-learned">经验教训</a></li>
 </ul></nav>
+</aside>
+<article class="post">
+<h1>构建 Claude Code 的经验：提示词缓存就是一切</h1>
+<div class="postmeta"><span class="tag">工程实践</span><span>Thariq Shihipar</span><span>2026-04-30</span><span><a href="https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/" target="_blank" rel="noopener">查看原文</a></span></div>
 <p>在 Claude Code 中优化提示词缓存的最佳实践，包括如何最有效地组织提示词、使用工具，以及如何叠加上下文压缩。</p>
 <ul>
 <li>发布于：2026-04-30</li>
@@ -92,11 +93,12 @@
 </ol>
 <p>Claude Code 从第一天起就是围绕提示词缓存构建的；构建智能体时想要最佳效果，我们建议你也这么做。</p>
 <p>今天就<a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">开始使用</a> Claude Code 吧。</p>
-<p><em>本文由 Claude Code 团队的技术成员 Thariq Shihipar 撰写。</em></p>
+<p><em>本文由 Claude Code 团队的技术成员 Thariq Shihipar 撰写。</em></p><nav class="postnav"><a class="navcard prev" href="/posts/using-claude-code-the-unreasonable-effectiveness-of-html/"><span class="k">← 上一篇</span><span class="t">使用 Claude Code：HTML 那种不讲道理的有效性</span></a><a class="navcard next" href="/posts/seeing-like-an-agent/"><span class="k">下一篇 →</span><span class="t">像智能体一样看问题：Claude Code 如何设计和调整工具</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>本站为简体中文人工重译版，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+<p>仅供个人学习阅读，版权归 Anthropic 及原作者所有</p>
 </div></footer>
+<script src="/assets/toc.js"></script>
 </body>
 </html>

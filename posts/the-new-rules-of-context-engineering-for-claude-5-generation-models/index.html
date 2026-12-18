@@ -3,22 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Claude 5 世代模型的上下文工程新规则 · claude.dev 中文</title>
+<title>Claude 5 世代模型的上下文工程新规则 · claude.dev</title>
 <meta name="description" content="我们为更高级的模型删掉了 Claude Code 系统提示词中 80% 以上的内容。如何把这些经验应用到你自己的上下文工程里——无论你用的是 Claude Code，还是在搭自己的智能体。">
 <link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/the-new-rules-of-context-engineering-for-claude-5-generation-models/">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/">claude<span>.dev</span> 中文</a>
+<a class="brand" href="/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/">全部文章</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">原站</a>
 <a class="lang-switch" href="/en/posts/the-new-rules-of-context-engineering-for-claude-5-generation-models/" hreflang="en" lang="en">English</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>Claude 5 世代模型的上下文工程新规则</h1>
-<div class="postmeta"><span class="tag">工程实践</span><span>Thariq Shihipar</span><span>2026-07-24</span><span><a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/" target="_blank" rel="noopener">查看原文</a></span></div>
+<div class="wrap reading">
+<aside class="toc-side">
 <nav class="toc"><div class="toc-h">目录</div><ul>
 <li class="lv2"><a href="#unhobbling-claude">给 Claude 松绑</a></li>
 <li class="lv2"><a href="#then-and-now">过去与现在</a></li>
@@ -41,6 +38,10 @@
 <li class="lv3"><a href="#references">引用</a></li>
 <li class="lv2"><a href="#try-simplifying">试试简化</a></li>
 </ul></nav>
+</aside>
+<article class="post">
+<h1>Claude 5 世代模型的上下文工程新规则</h1>
+<div class="postmeta"><span class="tag">工程实践</span><span>Thariq Shihipar</span><span>2026-07-24</span><span><a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/" target="_blank" rel="noopener">查看原文</a></span></div>
 <p>我们为更高级的模型删掉了 Claude Code 系统提示词中 80% 以上的内容。如何把这些经验应用到你自己的上下文工程里——无论你用的是 Claude Code，还是在搭自己的智能体。</p>
 <ul>
 <li>发布于：2026-07-24</li>
@@ -111,11 +112,12 @@
 <p>这些信息可能在规格文件、模型稿，甚至整个代码库里。一般来说，你应该优先选择代码里的文件，因为那能用 Claude 非常熟悉的语言，给它清晰、高保真的指令。比如，一份设计的 HTML 模型稿，通常比文字描述或截图效果更好。</p>
 <h2 id="try-simplifying">试试简化</h2>
 <p>在你的系统提示词、技能和 CLAUDE.md 文件里，你可能也需要像我们一样做减法。我们推出了一条新命令 <code>claude doctor</code>，它也能帮你自动做这件事。更详细地了解如何针对更高级的模型做提示，请看我们的 <a href="https://claude.com/blog/a-field-guide-to-claude-fable-finding-your-unknowns" target="_blank" rel="noopener">Fable 实战指南</a>。</p>
-<p><em>本文由 Anthropic 技术团队成员 Thariq Shihipar 撰写。</em></p>
+<p><em>本文由 Anthropic 技术团队成员 Thariq Shihipar 撰写。</em></p><nav class="postnav"><a class="navcard prev" href="/posts/getting-the-most-out-of-opus-5-5/"><span class="k">← 上一篇</span><span class="t">在 Claude 和 Claude Code 中充分发挥 Opus 5.5</span></a><a class="navcard next" href="/posts/lessons-from-building-claude-code-how-we-use-skills/"><span class="k">下一篇 →</span><span class="t">构建 Claude Code 的经验：我们如何使用技能</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>本站为简体中文人工重译版，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+<p>仅供个人学习阅读，版权归 Anthropic 及原作者所有</p>
 </div></footer>
+<script src="/assets/toc.js"></script>
 </body>
 </html>

@@ -189,7 +189,7 @@ def sitemap(rows):
     """在原有中文条目后面追加英文条目，原文件其余内容保持不动。"""
     path = os.path.join(ROOT, 'sitemap.xml')
     src = open(path, encoding='utf-8').read()
-    src = re.sub(r'\s*<url><loc>[^<]*/en/(?:posts/[^<]*)?</loc>[^<]*</url>', '', src)
+    src = re.sub(r'\s*<url><loc>[^<]*/en/(?:posts/[^<]*)?</loc>.*?</url>', '', src)
     extra = [f'  <url><loc>{SITE}/en/posts/{r["slug"]}/</loc><lastmod>{r["date"]}</lastmod></url>'
              for r in rows]
     extra.append(f'  <url><loc>{SITE}/en/</loc><lastmod>{rows[0]["date"]}</lastmod></url>')

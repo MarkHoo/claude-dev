@@ -3,22 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Claude Code 团队如何看待验证 · claude.dev 中文</title>
+<title>Claude Code 团队如何看待验证 · claude.dev</title>
 <meta name="description" content="端到端测试、属性测试和差分测试如何让编码智能体用证据验证自己的工作，以及 Claude Code 团队如何确保验证器保持诚实可靠。">
 <link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/how-the-claude-code-team-thinks-about-verification/">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/">claude<span>.dev</span> 中文</a>
+<a class="brand" href="/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/">全部文章</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">原站</a>
 <a class="lang-switch" href="/en/posts/how-the-claude-code-team-thinks-about-verification/" hreflang="en" lang="en">English</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>Claude Code 团队如何看待验证</h1>
-<div class="postmeta"><span class="tag">工程实践</span><span>Addy Osmani</span><span>2026-11-16</span><span><a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener">查看原文</a></span></div>
+<div class="wrap reading">
+<aside class="toc-side">
 <nav class="toc"><div class="toc-h">目录</div><ul>
 <li class="lv2"><a href="#not-all-tests-are-created-equal-3-tests-worth-investing-in">并非所有测试都生而平等：三种值得投入的测试</a></li>
 <li class="lv3"><a href="#e2e-tests">端到端测试</a></li>
@@ -36,6 +33,10 @@
 <li class="lv3"><a href="#turn-misses-into-rules">把漏检变成规则</a></li>
 <li class="lv2"><a href="#good-tests-good-results">好的测试，好的结果</a></li>
 </ul></nav>
+</aside>
+<article class="post">
+<h1>Claude Code 团队如何看待验证</h1>
+<div class="postmeta"><span class="tag">工程实践</span><span>Addy Osmani</span><span>2026-11-16</span><span><a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener">查看原文</a></span></div>
 <p>端到端测试、属性测试和差分测试如何让编码智能体用证据验证自己的工作，以及 Claude Code 团队如何确保验证器保持诚实可靠。</p>
 <ul>
 <li>发布于：2026-11-16</li>
@@ -115,11 +116,12 @@
 <p>规则也需要清理。测试套件、验证步骤和 .md 文件只有在你放任它们时才会增长，所以我们定期整理它们。</p>
 <h2 id="good-tests-good-results">好的测试，好的结果</h2>
 <p>我们发现，给智能体一种用强反馈循环验证自己工作的方法，会带来决定性的差别。把你的验证层当成任何其他系统来对待。让它远离它所评判的改动，用真正对你重要的 bug 给它打分，当它漏掉什么时把教训写下来以免重蹈覆辙，并定期清理这些教训，让它们始终值得运行。</p>
-<p>做到这些，你的工作就从阅读每一份 diff，转变为定义“完成”是什么样子、并审查证据——正是这一点，让你能同时运行很多个 Claude。</p>
+<p>做到这些，你的工作就从阅读每一份 diff，转变为定义“完成”是什么样子、并审查证据——正是这一点，让你能同时运行很多个 Claude。</p><nav class="postnav"><a class="navcard prev" href="/posts/chaos-loop-claude-docs-launch/"><span class="k">← 上一篇</span><span class="t">用“混沌循环”加固 Claude Docs 发布：数十亿次请求中仅 60 次服务器错误</span></a><a class="navcard next" href="/posts/which-claude-model-should-you-build-with/"><span class="k">下一篇 →</span><span class="t">该用哪个 Claude 模型来构建？Fable、Opus、Sonnet 还是 Haiku</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>本站为简体中文人工重译版，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+<p>仅供个人学习阅读，版权归 Anthropic 及原作者所有</p>
 </div></footer>
+<script src="/assets/toc.js"></script>
 </body>
 </html>

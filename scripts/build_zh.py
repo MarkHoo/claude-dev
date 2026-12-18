@@ -32,16 +32,14 @@ HEAD = '''<!doctype html>
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/">claude<span>.dev</span> 中文</a>
+<a class="brand" href="/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/">全部文章</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">原站</a>
 <a class="lang-switch" href="{alt_path}" hreflang="en" lang="en">English</a>
 </nav></div></header>
 '''
 
 FOOT = '''<footer class="bot"><div class="wrap">
-<p>本站为简体中文人工重译版，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+<p>仅供个人学习阅读，版权归 Anthropic 及原作者所有</p>
 </div></footer>
 '''
 
@@ -114,28 +112,49 @@ def render_zh(body, slug, heads):
     return re.sub(r'<h([234]) id="[^"]*">(.*?)</h\1>', add_id, content)
 
 
-def article_page(meta):
+def post_nav(rows, titles, slug):
+    """按首页顺序生成上一篇 / 下一篇的标题卡片。"""
+    i = next((k for k, r in enumerate(rows) if r['slug'] == slug), -1)
+
+    def card(row, cls, label):
+        if row is None:
+            return '<div></div>'
+        return (f'<a class="navcard {cls}" href="/posts/{row["slug"]}/">'
+                f'<span class="k">{label}</span>'
+                f'<span class="t">{esc(titles[row["slug"]])}</span></a>')
+
+    prev = rows[i - 1] if i > 0 else None
+    nxt = rows[i + 1] if 0 <= i < len(rows) - 1 else None
+    return ('<nav class="postnav">'
+            + card(prev, 'prev', '← 上一篇')
+            + card(nxt, 'next', '下一篇 →')
+            + '</nav>')
+
+
+def article_page(meta, rows, titles):
     slug = meta['slug']
     title, sub, author, date, url, body = load_zh(slug)
     heads = parse_headings(body, slug)
     content = render_zh(body, slug, heads)
     page = HEAD.format(
-        title=f'{esc(title)} · claude.dev 中文',
+        title=f'{esc(title)} · claude.dev',
         desc=esc(sub),
         alt=f'{SITE}/en/posts/{slug}/',
         alt_path=f'/en/posts/{slug}/',
     )
-    page += f'<div class="wrap"><article class="post">\n<h1>{esc(title)}</h1>\n'
+    page += '<div class="wrap reading">\n'
+    page += f'<aside class="toc-side">\n{toc_html(heads)}\n</aside>\n'
+    page += f'<article class="post">\n<h1>{esc(title)}</h1>\n'
     page += (f'<div class="postmeta"><span class="tag">{esc(meta["cat_zh"])}</span>'
              f'<span>{esc(author)}</span><span>{date}</span>'
              f'<span><a href="{esc(url)}" target="_blank" rel="noopener">查看原文</a></span></div>\n')
-    page += toc_html(heads) + '\n'
     page += f'<p>{esc(sub)}</p>\n'
     page += (f'<ul>\n<li>发布于：{date}</li>\n'
              f'<li>原文地址：<a href="{esc(url)}" target="_blank" rel="noopener">{esc(url)}</a></li>\n</ul>\n<hr>\n')
     page += content
+    page += post_nav(rows, titles, slug)
     page += '\n<p class="backlink"><a href="/">← 全部文章</a></p>\n</article></div>\n'
-    page += FOOT + '</body>\n</html>\n'
+    page += FOOT + '<script src="/assets/toc.js"></script>\n</body>\n</html>\n'
     return page
 
 
@@ -156,13 +175,10 @@ def index_page(rows):
     chips = ''.join(
         f'<button class="chip{" on" if c == "all" else ""}" data-cat="{c}">'
         f'{zh[c]}</button>' for c in cats)
-    page = HEAD.format(title='claude.dev 中文 · 文章合集',
+    page = HEAD.format(title='claude.dev · 文章合集',
                        desc='claude.dev 全部文章的中文翻译',
                        alt=f'{SITE}/en/', alt_path='/en/')
-    page += '<div class="wrap">\n<section class="hero">\n<h1>claude.dev 中文文章合集</h1>\n'
-    page += (f'<p class="sub">来自 <a href="https://claude.dev/" target="_blank" '
-             f'rel="noopener">claude.dev</a> 的全部文章，含原文配图与视频，共 {len(rows)} 篇。'
-             f'按 <kbd>/</kbd> 快速搜索。</p>\n')
+    page += '<div class="wrap">\n<section class="hero">\n'
     page += ('<div class="search"><input id="q" type="search" placeholder="搜索标题、作者、摘要…" '
              'autocomplete="off"><span class="count" id="count"></span></div>\n')
     page += f'<div class="chips">{chips}</div>\n</section>\n<div class="grid" id="grid">\n'
@@ -173,10 +189,12 @@ def index_page(rows):
 
 def main():
     rows = read_meta()
+    titles = {r['slug']: load_zh(r['slug'])[0] for r in rows}
     for r in rows:
         d = os.path.join(POSTS, r['slug'])
         os.makedirs(d, exist_ok=True)
-        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(article_page(r))
+        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(
+            article_page(r, rows, titles))
     open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(index_page(rows))
     print(f'生成中文页面 {len(rows)} 篇，并重建首页')
 

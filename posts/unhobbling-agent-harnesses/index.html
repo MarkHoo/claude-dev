@@ -3,22 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>给智能体 harness 松绑 · claude.dev 中文</title>
+<title>给智能体 harness 松绑 · claude.dev</title>
 <meta name="description" content="应当避免的常见反模式。">
 <link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/unhobbling-agent-harnesses/">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/">claude<span>.dev</span> 中文</a>
+<a class="brand" href="/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/">全部文章</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">原站</a>
 <a class="lang-switch" href="/en/posts/unhobbling-agent-harnesses/" hreflang="en" lang="en">English</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>给智能体 harness 松绑</h1>
-<div class="postmeta"><span class="tag">实战手册</span><span>Lance Martin</span><span>2026-12-08</span><span><a href="https://claude.dev/blog/unhobbling-agent-harnesses/" target="_blank" rel="noopener">查看原文</a></span></div>
+<div class="wrap reading">
+<aside class="toc-side">
 <nav class="toc"><div class="toc-h">目录</div><ul>
 <li class="lv2"><a href="#patching-a-gap-that-claude-no-longer-has">修补 Claude 已经没有的缺口</a></li>
 <li class="lv3"><a href="#verification-rituals">验证仪式</a></li>
@@ -36,6 +33,10 @@
 <li class="lv3"><a href="#overall-guidance">总体指导</a></li>
 <li class="lv3"><a href="#applying-this-guidance">应用这些指导</a></li>
 </ul></nav>
+</aside>
+<article class="post">
+<h1>给智能体 harness 松绑</h1>
+<div class="postmeta"><span class="tag">实战手册</span><span>Lance Martin</span><span>2026-12-08</span><span><a href="https://claude.dev/blog/unhobbling-agent-harnesses/" target="_blank" rel="noopener">查看原文</a></span></div>
 <p>应当避免的常见反模式。</p>
 <ul>
 <li>发布于：2026-12-08</li>
@@ -161,11 +162,12 @@ $ claude
 <p><em>在我们的客服台基准测试里，审查让每张工单成本降低约 23%，准确率提升约 0.8 个百分点。每根柱子平均了五个提示词模式和三个 harness 模式，每个都是单独注入并测量的。</em></p>
 <p>我们发现这些指南总体有用，但它们未必适用于每一个 harness。要衡量对你自己 harness 的影响，在应用审查建议的改动前后跑一遍评测，比较分数和成本。要发现本指导范围之外的 harness 问题，就让 Claude 来告诉你。</p>
 <p>在无人值守的运行里，给 Claude 一个工具，让它报告任务或环境的问题，比如文件缺失、凭据失效，或者某个工具失败却不报错。这些报告能揭示你原本可能错过的 harness 问题。<code>/claude-api harness-audit</code> 会建议给没有这类工具的无人值守 harness 加上它。如果你的项目保留了这些报告，审查会把它们当作证据。</p>
-<p>随着时间推移，这份指导以及 harness 结构的「金发姑娘」区间，都会随 Claude 能力增强而变化。这些命令会持续更新，以反映我们当下最好的指导，所以你可以继续用它们，把自己的提示词和 harness 校准到 Claude 的能力上。</p>
+<p>随着时间推移，这份指导以及 harness 结构的「金发姑娘」区间，都会随 Claude 能力增强而变化。这些命令会持续更新，以反映我们当下最好的指导，所以你可以继续用它们，把自己的提示词和 harness 校准到 Claude 的能力上。</p><nav class="postnav"><a class="navcard prev" href="/posts/rethinking-claude-code-best-practices/"><span class="k">← 上一篇</span><span class="t">重思 Claude Code 最佳实践</span></a><a class="navcard next" href="/posts/our-prs-doubled-every-45-days/"><span class="k">下一篇 →</span><span class="t">我们的 PR 每 45 天翻一番：代码评审如何跟上节奏</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>本站为简体中文人工重译版，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+<p>仅供个人学习阅读，版权归 Anthropic 及原作者所有</p>
 </div></footer>
+<script src="/assets/toc.js"></script>
 </body>
 </html>

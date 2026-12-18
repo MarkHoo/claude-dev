@@ -3,22 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>基于 Claude Sonnet 5.5 构建 · claude.dev 中文</title>
+<title>基于 Claude Sonnet 5.5 构建 · claude.dev</title>
 <meta name="description" content="何时选择 Sonnet 而非 Opus、成本如何，以及如何调优。">
 <link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/building-with-claude-sonnet-5-5/">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/">claude<span>.dev</span> 中文</a>
+<a class="brand" href="/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/">全部文章</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">原站</a>
 <a class="lang-switch" href="/en/posts/building-with-claude-sonnet-5-5/" hreflang="en" lang="en">English</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>基于 Claude Sonnet 5.5 构建</h1>
-<div class="postmeta"><span class="tag">实战手册</span><span>Addy Osmani</span><span>2026-09-28</span><span><a href="https://claude.dev/blog/building-with-claude-sonnet-5-5/" target="_blank" rel="noopener">查看原文</a></span></div>
+<div class="wrap reading">
+<aside class="toc-side">
 <nav class="toc"><div class="toc-h">目录</div><ul>
 <li class="lv2"><a href="#choosing-between-sonnet-55-and-opus-55">在 Sonnet 5.5 与 Opus 5.5 之间选择</a></li>
 <li class="lv2"><a href="#pricing">定价</a></li>
@@ -40,6 +37,10 @@
 <li class="lv2"><a href="#availability">可用性</a></li>
 <li class="lv3"><a href="#in-claude-code">在 Claude Code 中</a></li>
 </ul></nav>
+</aside>
+<article class="post">
+<h1>基于 Claude Sonnet 5.5 构建</h1>
+<div class="postmeta"><span class="tag">实战手册</span><span>Addy Osmani</span><span>2026-09-28</span><span><a href="https://claude.dev/blog/building-with-claude-sonnet-5-5/" target="_blank" rel="noopener">查看原文</a></span></div>
 <p>何时选择 Sonnet 而非 Opus、成本如何，以及如何调优。</p>
 <ul>
 <li>发布于：2026-09-28</li>
@@ -320,11 +321,12 @@ did not run and why instead of reporting the change as done.
 </ul>
 <h3 id="in-claude-code">在 Claude Code 中</h3>
 <p>从 Claude Code v2.1.284（TypeScript 版 Agent SDK v0.3.284 或更高）开始，<code>sonnet</code> 别名在 Claude API 上解析为 Sonnet 5.5。它默认以 <code>medium</code> effort 运行，原生的 1M 上下文窗口。你无法在 Claude Code 中为 Sonnet 5.5 关闭思考，effort 决定模型思考多少。Sonnet 5.5 没有快速模式。<code>default</code> 模型仍是 Opus 5.5，所以对范围明确的任务用 <code>/model sonnet</code> 切换。</p>
-<p>我们希望你会喜欢尝试 Sonnet 5.5，并且一如既往地欢迎分享反馈。</p>
+<p>我们希望你会喜欢尝试 Sonnet 5.5，并且一如既往地欢迎分享反馈。</p><nav class="postnav"><a class="navcard prev" href="/posts/getting-started-with-claude-code-mods/"><span class="k">← 上一篇</span><span class="t">Claude Code mods 入门</span></a><a class="navcard next" href="/posts/automating-eval-design-and-hillclimbing/"><span class="k">下一篇 →</span><span class="t">用 Claude 自动化评测设计与爬山优化</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>本站为简体中文人工重译版，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+<p>仅供个人学习阅读，版权归 Anthropic 及原作者所有</p>
 </div></footer>
+<script src="/assets/toc.js"></script>
 </body>
 </html>

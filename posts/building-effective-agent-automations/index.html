@@ -3,22 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>构建高效的智能体自动化 · claude.dev 中文</title>
+<title>构建高效的智能体自动化 · claude.dev</title>
 <meta name="description" content="一份参考实现详解，以及常见的失败模式">
 <link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/building-effective-agent-automations/">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/">claude<span>.dev</span> 中文</a>
+<a class="brand" href="/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/">全部文章</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">原站</a>
 <a class="lang-switch" href="/en/posts/building-effective-agent-automations/" hreflang="en" lang="en">English</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>构建高效的智能体自动化</h1>
-<div class="postmeta"><span class="tag">智能体</span><span>Lance Martin、CJ Avilla</span><span>2026-10-08</span><span><a href="https://claude.dev/blog/building-effective-agent-automations/" target="_blank" rel="noopener">查看原文</a></span></div>
+<div class="wrap reading">
+<aside class="toc-side">
 <nav class="toc"><div class="toc-h">目录</div><ul>
 <li class="lv2"><a href="#get-the-code">获取代码</a></li>
 <li class="lv2"><a href="#overview">概览</a></li>
@@ -41,6 +38,10 @@
 <li class="lv3"><a href="#set-the-spending-cap-from-real-runs">根据真实运行设定支出上限</a></li>
 <li class="lv2"><a href="#getting-started">上手</a></li>
 </ul></nav>
+</aside>
+<article class="post">
+<h1>构建高效的智能体自动化</h1>
+<div class="postmeta"><span class="tag">智能体</span><span>Lance Martin、CJ Avilla</span><span>2026-10-08</span><span><a href="https://claude.dev/blog/building-effective-agent-automations/" target="_blank" rel="noopener">查看原文</a></span></div>
 <p>一份参考实现详解，以及常见的失败模式</p>
 <ul>
 <li>发布于：2026-10-08</li>
@@ -249,11 +250,12 @@ Follow your run steps in order. Today's edition is titled &quot;Daily brief, &lt
 <p>然后，使用 claude-api 技能：</p>
 <pre><code class="language-prompt">/claude-api managed-agents-onboard https://claude.dev/blog/building-effective-agent-automations/
 </code></pre>
-<p>claude-api 技能会阅读本文、提出一套配置、把文件写到项目中一个 agents/ 文件夹，并用 ant apply 创建资源。把它当作起点，针对你的数据源、目的地或记忆偏好定制这个智能体。</p>
+<p>claude-api 技能会阅读本文、提出一套配置、把文件写到项目中一个 agents/ 文件夹，并用 ant apply 创建资源。把它当作起点，针对你的数据源、目的地或记忆偏好定制这个智能体。</p><nav class="postnav"><a class="navcard prev" href="/posts/solving-code-review-at-anthropic/"><span class="k">← 上一篇</span><span class="t">Claude Code 团队如何做代码审查</span></a><a class="navcard next" href="/posts/claude-code-in-the-cloud/"><span class="k">下一篇 →</span><span class="t">云端 Claude Code：云端会话实战指南</span></a></nav>
 <p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>本站为简体中文人工重译版，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+<p>仅供个人学习阅读，版权归 Anthropic 及原作者所有</p>
 </div></footer>
+<script src="/assets/toc.js"></script>
 </body>
 </html>
