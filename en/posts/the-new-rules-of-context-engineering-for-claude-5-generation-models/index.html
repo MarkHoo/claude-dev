@@ -12,14 +12,14 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="/en/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/en/">All articles</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
 <a class="lang-switch" href="/posts/the-new-rules-of-context-engineering-for-claude-5-generation-models/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>The new rules of context engineering for Claude 5 generation models</h1>
-<div class="postmeta"><span class="tag">Engineering</span><span>Thariq Shihipar</span><span>2026-07-24</span><span><a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/" target="_blank" rel="noopener">View original</a></span></div>
-<nav class="toc"><div class="toc-h">Contents</div><ul>
+<div class="wrap reading">
+<aside class="toc-side">
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">Contents</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#unhobbling-claude">Unhobbling Claude</a></li>
 <li class="lv2"><a href="#then-and-now">Then and now</a></li>
 <li class="lv3"><a href="#then-give-claude-rules">Then: Give Claude rules</a></li>
@@ -41,6 +41,11 @@
 <li class="lv3"><a href="#references">References</a></li>
 <li class="lv2"><a href="#try-simplifying">Try simplifying</a></li>
 </ul></nav>
+</div>
+</aside>
+<article class="post">
+<h1>The new rules of context engineering for Claude 5 generation models</h1>
+<div class="postmeta"><span class="tag">Engineering</span><span>Thariq Shihipar</span><span>2026-07-24</span><span><a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/" target="_blank" rel="noopener">View original</a></span></div>
 <p>We removed over 80% of Claude Code&#x27;s system prompt for more advanced models. How to apply the lessons we learned to your own context engineering in Claude Code and with your own agents.</p>
 <ul>
 <li>Published: 2026-07-24</li>
@@ -111,11 +116,12 @@
 <p>This might be in specs files, mockups, or even entire codebases. Generally you should prefer files that are in code as it provides clear, high-fidelity instructions to Claude in a language it knows very well. For example, a HTML mockup of a design will generally produce better results than a description of the design or a screenshot.</p>
 <h2 id="try-simplifying">Try simplifying</h2>
 <p>Across your system prompt, skills, and CLAUDE.md files, you may need to simplify just like we did. We rolled out a new command called <code>claude doctor</code>, which will help you do this automatically as well. For more details on prompting more advanced models specifically, check out our <a href="https://claude.com/blog/a-field-guide-to-claude-fable-finding-your-unknowns" target="_blank" rel="noopener">Fable field guide</a>.</p>
-<p><em>This article was written by Thariq Shihipar, member of technical staff, Anthropic.</em></p>
+<p><em>This article was written by Thariq Shihipar, member of technical staff, Anthropic.</em></p><nav class="postnav" aria-label="Adjacent articles"><a class="navcard prev" href="/en/posts/getting-the-most-out-of-opus-5-5/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">Previous · Playbooks</span><span class="nav-title">Getting the most out of Opus 5.5 in Claude and Claude Code</span></span></a><a class="navcard next" href="/en/posts/lessons-from-building-claude-code-how-we-use-skills/"><span class="nav-body"><span class="nav-label">Next · Skills</span><span class="nav-title">Lessons from building Claude Code: How we use skills</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/en/">← All articles</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+<p>For personal study only. Copyright Anthropic and the original authors.</p>
 </div></footer>
+<script src="/assets/toc.js?v=6976fe5ebb"></script>
 </body>
 </html>

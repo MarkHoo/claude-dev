@@ -12,14 +12,14 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="/en/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/en/">All articles</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
 <a class="lang-switch" href="/posts/how-we-made-claude-ai-faster/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>How we made claude.ai 3x faster in two weeks</h1>
-<div class="postmeta"><span class="tag">Engineering</span><span>Raymond Wang, Sam Attard, and Issac G.</span><span>2026-09-23</span><span><a href="https://claude.dev/blog/how-we-made-claude-ai-faster/" target="_blank" rel="noopener">View original</a></span></div>
-<nav class="toc"><div class="toc-h">Contents</div><ul>
+<div class="wrap reading">
+<aside class="toc-side">
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">Contents</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#the-brief">The brief</a></li>
 <li class="lv2"><a href="#anything-can-be-hill-climbed">Anything can be hill climbed</a></li>
 <li class="lv2"><a href="#the-loop-thread-by-thread">The loop, thread by thread</a></li>
@@ -29,6 +29,11 @@
 <li class="lv2"><a href="#an-8-millisecond-budget">An 8-millisecond budget</a></li>
 <li class="lv2"><a href="#whats-next">What’s next</a></li>
 </ul></nav>
+</div>
+</aside>
+<article class="post">
+<h1>How we made claude.ai 3x faster in two weeks</h1>
+<div class="postmeta"><span class="tag">Engineering</span><span>Raymond Wang, Sam Attard, and Issac G.</span><span>2026-09-23</span><span><a href="https://claude.dev/blog/how-we-made-claude-ai-faster/" target="_blank" rel="noopener">View original</a></span></div>
 <p>Once Claude can measure something, it can make it faster. So we kept finding more things to measure.</p>
 <ul>
 <li>Published: 2026-09-23</li>
@@ -168,11 +173,12 @@
 <h2 id="whats-next">What’s next</h2>
 <p>Today, claude.ai and the desktop app are about 3x faster than they were in early August, and the ratchets should keep them there. But we’re not done: the 95th percentile, other journeys, and very long conversations still have room to improve. In a separate post, we’ll also write about some of the sidequests that took us upstream during the sprint, with contributions landing in Electron, Chromium, Node.js, and more.</p>
 <p>When we shared the results internally, Issac put it best: “You could not have convinced me this was possible even six months ago.” We expect to keep working this way, one thread at a time, at any scale. The channel’s still going.</p>
-<p><em>With contributions from Alfred Xing, Anthony Morris, Benjamin Pasero, Chase McCoy, Joshua N., Luke Deen Taylor, Marius Schulz, and Shelley Vohr. Special thanks to Boris Cherny for encouraging us to be more ambitious.</em></p>
+<p><em>With contributions from Alfred Xing, Anthony Morris, Benjamin Pasero, Chase McCoy, Joshua N., Luke Deen Taylor, Marius Schulz, and Shelley Vohr. Special thanks to Boris Cherny for encouraging us to be more ambitious.</em></p><nav class="postnav" aria-label="Adjacent articles"><a class="navcard prev" href="/en/posts/spending-your-effort/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">Previous · Engineering</span><span class="nav-title">Using Claude Code: Spending your effort</span></span></a><a class="navcard next" href="/en/posts/getting-the-most-out-of-opus-5-5/"><span class="nav-body"><span class="nav-label">Next · Playbooks</span><span class="nav-title">Getting the most out of Opus 5.5 in Claude and Claude Code</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/en/">← All articles</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+<p>For personal study only. Copyright Anthropic and the original authors.</p>
 </div></footer>
+<script src="/assets/toc.js?v=6976fe5ebb"></script>
 </body>
 </html>

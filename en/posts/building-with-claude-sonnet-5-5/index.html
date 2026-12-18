@@ -12,14 +12,14 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="/en/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/en/">All articles</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
 <a class="lang-switch" href="/posts/building-with-claude-sonnet-5-5/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>Building with Claude Sonnet 5.5</h1>
-<div class="postmeta"><span class="tag">Playbooks</span><span>Addy Osmani</span><span>2026-09-28</span><span><a href="https://claude.dev/blog/building-with-claude-sonnet-5-5/" target="_blank" rel="noopener">View original</a></span></div>
-<nav class="toc"><div class="toc-h">Contents</div><ul>
+<div class="wrap reading">
+<aside class="toc-side">
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">Contents</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#choosing-between-sonnet-55-and-opus-55">Choosing between Sonnet 5.5 and Opus 5.5</a></li>
 <li class="lv2"><a href="#pricing">Pricing</a></li>
 <li class="lv2"><a href="#model-details">Model details</a></li>
@@ -40,6 +40,11 @@
 <li class="lv2"><a href="#availability">Availability</a></li>
 <li class="lv3"><a href="#in-claude-code">In Claude Code</a></li>
 </ul></nav>
+</div>
+</aside>
+<article class="post">
+<h1>Building with Claude Sonnet 5.5</h1>
+<div class="postmeta"><span class="tag">Playbooks</span><span>Addy Osmani</span><span>2026-09-28</span><span><a href="https://claude.dev/blog/building-with-claude-sonnet-5-5/" target="_blank" rel="noopener">View original</a></span></div>
 <p>When to choose Sonnet over Opus, what it costs, and how to tune it.</p>
 <ul>
 <li>Published: 2026-09-28</li>
@@ -320,11 +325,12 @@ did not run and why instead of reporting the change as done.
 </ul>
 <h3 id="in-claude-code">In Claude Code</h3>
 <p>From Claude Code v2.1.284 (Agent SDK for TypeScript v0.3.284 or later), the <code>sonnet</code> alias resolves to Sonnet 5.5 on the Claude API. It runs at <code>medium</code> effort by default, with the 1M context window native. You can't turn thinking off for Sonnet 5.5 in Claude Code, and effort sets how much the model thinks. Sonnet 5.5 has no fast mode. The <code>default</code> model stays Opus 5.5, so switch with <code>/model sonnet</code> for well-scoped tasks.</p>
-<p>We hope you'll enjoy trying out Sonnet 5.5 and as always feel free to share feedback.</p>
+<p>We hope you'll enjoy trying out Sonnet 5.5 and as always feel free to share feedback.</p><nav class="postnav" aria-label="Adjacent articles"><a class="navcard prev" href="/en/posts/getting-started-with-claude-code-mods/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">Previous · Tutorials</span><span class="nav-title">Getting started with Claude Code mods</span></span></a><a class="navcard next" href="/en/posts/automating-eval-design-and-hillclimbing/"><span class="nav-body"><span class="nav-label">Next · Playbooks</span><span class="nav-title">Automating eval design and hillclimbing with Claude</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/en/">← All articles</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+<p>For personal study only. Copyright Anthropic and the original authors.</p>
 </div></footer>
+<script src="/assets/toc.js?v=6976fe5ebb"></script>
 </body>
 </html>

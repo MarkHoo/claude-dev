@@ -12,14 +12,14 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="/en/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/en/">All articles</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
 <a class="lang-switch" href="/posts/automating-eval-design-and-hillclimbing/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>Automating eval design and hillclimbing with Claude</h1>
-<div class="postmeta"><span class="tag">Playbooks</span><span>Lance Martin</span><span>2026-09-28</span><span><a href="https://claude.dev/blog/automating-eval-design-and-hillclimbing/" target="_blank" rel="noopener">View original</a></span></div>
-<nav class="toc"><div class="toc-h">Contents</div><ul>
+<div class="wrap reading">
+<aside class="toc-side">
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">Contents</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#eval-design">Eval design</a></li>
 <li class="lv3"><a href="#adversarial-sampling">Adversarial sampling</a></li>
 <li class="lv2"><a href="#claude-api-build-eval">/claude-api build-eval</a></li>
@@ -34,6 +34,11 @@
 <li class="lv3"><a href="#hillclimbing-for-performance-improvement">Hillclimbing for performance improvement</a></li>
 <li class="lv2"><a href="#getting-started">Getting started</a></li>
 </ul></nav>
+</div>
+</aside>
+<article class="post">
+<h1>Automating eval design and hillclimbing with Claude</h1>
+<div class="postmeta"><span class="tag">Playbooks</span><span>Lance Martin</span><span>2026-09-28</span><span><a href="https://claude.dev/blog/automating-eval-design-and-hillclimbing/" target="_blank" rel="noopener">View original</a></span></div>
 <p>Principles for designing evals and hillclimbing against them without fooling yourself, and how the claude-api skill&#x27;s build-eval and hillclimb commands put them to work.</p>
 <ul>
 <li>Published: 2026-09-28</li>
@@ -156,11 +161,12 @@
 <p>These sub-commands can be used directly in Claude Code via the <a href="https://github.com/anthropics/skills/tree/main/skills/claude-api" target="_blank" rel="noopener">claude-api skill</a>:</p>
 <p>Run <code>/claude-api build-eval</code> if you want to generate an evaluation set for a particular problem. You can steer it by providing access to examples (e.g., traces). Claude will employ the guidance shared in this article to design the examples and grader, and ensure you approve the examples and the grader.</p>
 <p>Run <code>/claude-api hillclimb</code> if you have an evaluation and want Claude to improve on this, guided by your goal (e.g., better performance, or lower cost while performance holds). Claude will employ the guidance shared in this article to check for overfitting while climbing and check for bugs in the eval itself, such as a grader that marks a correct-looking answer wrong or a harness error, both before the first round and whenever the score stalls.</p>
-<p><em>With special thanks to Misha Khalman for skill development. With thanks to Misha Khalman, Michael Segner, Matt Bell, Matt Thanabalan, and Punit Shah for reviews, contributions, and product support.</em></p>
+<p><em>With special thanks to Misha Khalman for skill development. With thanks to Misha Khalman, Michael Segner, Matt Bell, Matt Thanabalan, and Punit Shah for reviews, contributions, and product support.</em></p><nav class="postnav" aria-label="Adjacent articles"><a class="navcard prev" href="/en/posts/building-with-claude-sonnet-5-5/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">Previous · Playbooks</span><span class="nav-title">Building with Claude Sonnet 5.5</span></span></a><a class="navcard next" href="/en/posts/what-a-task-costs-on-opus-5-5/"><span class="nav-body"><span class="nav-label">Next · Playbooks</span><span class="nav-title">What a task costs on Opus 5.5</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/en/">← All articles</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+<p>For personal study only. Copyright Anthropic and the original authors.</p>
 </div></footer>
+<script src="/assets/toc.js?v=6976fe5ebb"></script>
 </body>
 </html>

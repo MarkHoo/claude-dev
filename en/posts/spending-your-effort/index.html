@@ -12,14 +12,14 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="/en/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/en/">All articles</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
 <a class="lang-switch" href="/posts/spending-your-effort/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>Using Claude Code: Spending your effort</h1>
-<div class="postmeta"><span class="tag">Engineering</span><span>Thariq Shihipar</span><span>2026-09-25</span><span><a href="https://claude.dev/blog/spending-your-effort/" target="_blank" rel="noopener">View original</a></span></div>
-<nav class="toc"><div class="toc-h">Contents</div><ul>
+<div class="wrap reading">
+<aside class="toc-side">
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">Contents</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#what-is-effort">What is effort?</a></li>
 <li class="lv2"><a href="#effort-curves">Effort curves</a></li>
 <li class="lv2"><a href="#building-with-effort">Building with effort</a></li>
@@ -32,6 +32,11 @@
 <li class="lv3"><a href="#problem-areas-where-effort-helps">Problem areas where effort helps</a></li>
 <li class="lv3"><a href="#when-to-use-different-effort-levels-in-claude-code">When to use different effort levels in Claude Code</a></li>
 </ul></nav>
+</div>
+</aside>
+<article class="post">
+<h1>Using Claude Code: Spending your effort</h1>
+<div class="postmeta"><span class="tag">Engineering</span><span>Thariq Shihipar</span><span>2026-09-25</span><span><a href="https://claude.dev/blog/spending-your-effort/" target="_blank" rel="noopener">View original</a></span></div>
 <p>What effort really is and when to use which level in Claude Code, from my own tests of three builds and a deep dive into Terminal-Bench 3.0 on Opus 5.5 and Fable 5.1.</p>
 <ul>
 <li>Published: 2026-09-25</li>
@@ -122,11 +127,12 @@
 <li><strong>Max</strong>: When I want Claude to operate fully autonomously to solve difficult problems, e.g. end to end building and verification of an app, finding security vulnerabilities in critical software.</li>
 </ul>
 <p>Try varying effort for Opus 5.5 and Fable 5.1 based on your task or even mid-conversation by using <code>/effort</code> in Claude Code and let me know if this matches your intuition.</p>
-<p><em>¹ A note on the numbers: these come from our own internal runs, 5 attempts per task, with our production safety interventions off for Fable 5.1; in Claude products, Fable 5.1’s safeguards hand some security requests to Opus. The security tasks also ran without internet access, so the per-task counts here won’t line up with the public leaderboard or the launch post. The worked examples come from individual runs, some at intermediate effort settings.</em></p>
+<p><em>¹ A note on the numbers: these come from our own internal runs, 5 attempts per task, with our production safety interventions off for Fable 5.1; in Claude products, Fable 5.1’s safeguards hand some security requests to Opus. The security tasks also ran without internet access, so the per-task counts here won’t line up with the public leaderboard or the launch post. The worked examples come from individual runs, some at intermediate effort settings.</em></p><nav class="postnav" aria-label="Adjacent articles"><a class="navcard prev" href="/en/posts/what-a-task-costs-on-opus-5-5/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">Previous · Playbooks</span><span class="nav-title">What a task costs on Opus 5.5</span></span></a><a class="navcard next" href="/en/posts/how-we-made-claude-ai-faster/"><span class="nav-body"><span class="nav-label">Next · Engineering</span><span class="nav-title">How we made claude.ai 3x faster in two weeks</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/en/">← All articles</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+<p>For personal study only. Copyright Anthropic and the original authors.</p>
 </div></footer>
+<script src="/assets/toc.js?v=6976fe5ebb"></script>
 </body>
 </html>

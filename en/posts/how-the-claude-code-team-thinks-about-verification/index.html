@@ -12,14 +12,14 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="/en/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/en/">All articles</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
 <a class="lang-switch" href="/posts/how-the-claude-code-team-thinks-about-verification/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>How the Claude Code team thinks about verification</h1>
-<div class="postmeta"><span class="tag">Engineering</span><span>Addy Osmani</span><span>2026-11-16</span><span><a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener">View original</a></span></div>
-<nav class="toc"><div class="toc-h">Contents</div><ul>
+<div class="wrap reading">
+<aside class="toc-side">
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">Contents</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#not-all-tests-are-created-equal-3-tests-worth-investing-in">Not all tests are created equal: 3 tests worth investing in</a></li>
 <li class="lv3"><a href="#e2e-tests">E2E tests</a></li>
 <li class="lv3"><a href="#property-tests-constraints-that-cant-break">Property tests: constraints that can’t break</a></li>
@@ -36,6 +36,11 @@
 <li class="lv3"><a href="#turn-misses-into-rules">Turn misses into rules</a></li>
 <li class="lv2"><a href="#good-tests-good-results">Good tests, good results</a></li>
 </ul></nav>
+</div>
+</aside>
+<article class="post">
+<h1>How the Claude Code team thinks about verification</h1>
+<div class="postmeta"><span class="tag">Engineering</span><span>Addy Osmani</span><span>2026-11-16</span><span><a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener">View original</a></span></div>
 <p>How end-to-end, property and differential tests let coding agents verify their work with evidence, and what the Claude Code team does to keep its verifiers honest.</p>
 <ul>
 <li>Published: 2026-11-16</li>
@@ -115,11 +120,12 @@
 <p>Rules need cleaning up too. Test suites, verification steps and .md files only grow if you let them, so we tidy them up on a routine.</p>
 <h2 id="good-tests-good-results">Good tests, good results</h2>
 <p>We’ve found that giving your agent a way to verify its work with a strong feedback loop makes all the difference. Treat your verification layer like you would any other system. Keep it out of reach of the changes they judge, grade them against the bugs that mattered to you, and write down lessons when they miss something so that it doesn’t happen more than once, and prune those lessons so they stay worth running.</p>
-<p>Do that and your job shifts from reading every diff to defining what “done” looks like and reviewing the evidence, which is what lets you run many Claudes at once.</p>
+<p>Do that and your job shifts from reading every diff to defining what “done” looks like and reviewing the evidence, which is what lets you run many Claudes at once.</p><nav class="postnav" aria-label="Adjacent articles"><a class="navcard prev" href="/en/posts/chaos-loop-claude-docs-launch/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">Previous · Engineering</span><span class="nav-title">Using a &quot;chaos loop&quot; to harden the Claude Docs launch: 60 server errors across billions of requests</span></span></a><a class="navcard next" href="/en/posts/which-claude-model-should-you-build-with/"><span class="nav-body"><span class="nav-label">Next · Playbooks</span><span class="nav-title">Which Claude model should you build with? Fable, Opus, Sonnet, or Haiku</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/en/">← All articles</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+<p>For personal study only. Copyright Anthropic and the original authors.</p>
 </div></footer>
+<script src="/assets/toc.js?v=6976fe5ebb"></script>
 </body>
 </html>

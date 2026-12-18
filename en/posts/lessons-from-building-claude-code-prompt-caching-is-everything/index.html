@@ -12,14 +12,14 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="/en/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/en/">All articles</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
 <a class="lang-switch" href="/posts/lessons-from-building-claude-code-prompt-caching-is-everything/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>Lessons from building Claude Code: Prompt caching is everything</h1>
-<div class="postmeta"><span class="tag">Engineering</span><span>Thariq Shihipar</span><span>2026-04-30</span><span><a href="https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/" target="_blank" rel="noopener">View original</a></span></div>
-<nav class="toc"><div class="toc-h">Contents</div><ul>
+<div class="wrap reading">
+<aside class="toc-side">
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">Contents</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#lay-out-your-prompt-for-caching">Lay out your prompt for caching</a></li>
 <li class="lv2"><a href="#use-messages-for-updates">Use messages for updates</a></li>
 <li class="lv2"><a href="#dont-change-models-mid-session">Don't change models mid-session</a></li>
@@ -30,6 +30,11 @@
 <li class="lv3"><a href="#the-solution-cache-safe-forking">The solution: cache-safe forking</a></li>
 <li class="lv2"><a href="#lessons-learned">Lessons learned</a></li>
 </ul></nav>
+</div>
+</aside>
+<article class="post">
+<h1>Lessons from building Claude Code: Prompt caching is everything</h1>
+<div class="postmeta"><span class="tag">Engineering</span><span>Thariq Shihipar</span><span>2026-04-30</span><span><a href="https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/" target="_blank" rel="noopener">View original</a></span></div>
 <p>Best practices for optimizing prompt caching in Claude Code, including how to most effectively structure your prompt, use tools, and layer on compaction.</p>
 <ul>
 <li>Published: 2026-04-30</li>
@@ -92,11 +97,12 @@
 </ol>
 <p>Claude Code is built around prompt caching from day one; for the best results when building an agent, we suggest you do, too.</p>
 <p><a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener"><em>Get started</em></a> <em>with Claude Code today.</em></p>
-<p><em>This article was written by Thariq Shihipar, a member of technical staff on the Claude Code team.</em></p>
+<p><em>This article was written by Thariq Shihipar, a member of technical staff on the Claude Code team.</em></p><nav class="postnav" aria-label="Adjacent articles"><a class="navcard prev" href="/en/posts/using-claude-code-the-unreasonable-effectiveness-of-html/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">Previous · Playbooks</span><span class="nav-title">Using Claude Code: The unreasonable effectiveness of HTML</span></span></a><a class="navcard next" href="/en/posts/seeing-like-an-agent/"><span class="nav-body"><span class="nav-label">Next · Agents</span><span class="nav-title">Seeing like an agent: how we design tools in Claude Code</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/en/">← All articles</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+<p>For personal study only. Copyright Anthropic and the original authors.</p>
 </div></footer>
+<script src="/assets/toc.js?v=6976fe5ebb"></script>
 </body>
 </html>

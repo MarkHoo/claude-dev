@@ -12,14 +12,14 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="/en/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/en/">All articles</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
 <a class="lang-switch" href="/posts/solving-code-review-at-anthropic/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>How the Claude Code team does code review</h1>
-<div class="postmeta"><span class="tag">Engineering</span><span>Addy Osmani, Morgan Westlee Lunt, and Qing Wang</span><span>2026-10-15</span><span><a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">View original</a></span></div>
-<nav class="toc"><div class="toc-h">Contents</div><ul>
+<div class="wrap reading">
+<aside class="toc-side">
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">Contents</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#rethinking-the-purpose-of-code-review">Rethinking the purpose of code review</a></li>
 <li class="lv2"><a href="#the-scarce-resource-human-time-and-attention">The scarce resource: human time and attention</a></li>
 <li class="lv2"><a href="#the-life-of-a-change">The life of a change</a></li>
@@ -43,6 +43,11 @@
 <li class="lv3"><a href="#merge-and-after">Merge and after</a></li>
 <li class="lv2"><a href="#where-this-is-going">Where this is going</a></li>
 </ul></nav>
+</div>
+</aside>
+<article class="post">
+<h1>How the Claude Code team does code review</h1>
+<div class="postmeta"><span class="tag">Engineering</span><span>Addy Osmani, Morgan Westlee Lunt, and Qing Wang</span><span>2026-10-15</span><span><a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">View original</a></span></div>
 <p>How do you review code at the volume agents produce it? On the Claude Code team, once we had high coverage and deep reviews, we started optimizing for the minimum amount of human review time that doesn&#x27;t raise reverts or incidents.</p>
 <ul>
 <li>Published: 2026-10-15</li>
@@ -213,11 +218,12 @@
 <p>Code Review's <a href="https://claude.com/resources/articles/code-review" target="_blank" rel="noopener">announcement</a> said approving a pull request is still a human call; the product posts findings, not approvals. Our own repos go further, letting owners decide <a href="/en/posts/our-prs-doubled-every-45-days/">which low-risk changes merge on automated checks alone</a>, and that line keeps moving.</p>
 <p>When a review misses something, we ask what the model didn't have in front of it and put the fix into a <code>CLAUDE.md</code>, a skill or a new check. The goal hasn't changed: less human time per change, and no more reverts than before.</p>
 <p>If your team lets agents open pull requests, we'd like to hear which checks you've automated, which still need a person, and what you think we have wrong.</p>
-<p><em>With thanks to Emma Webb, Michael Segner and Amie Rotherham for their reviews.</em></p>
+<p><em>With thanks to Emma Webb, Michael Segner and Amie Rotherham for their reviews.</em></p><nav class="postnav" aria-label="Adjacent articles"><a class="navcard prev" href="/en/posts/safely-scaling-multi-agent-teams-with-fable-5-2/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">Previous · Agents</span><span class="nav-title">Safely scaling multi-agent teams with Claude Fable 5.2</span></span></a><a class="navcard next" href="/en/posts/building-effective-agent-automations/"><span class="nav-body"><span class="nav-label">Next · Agents</span><span class="nav-title">Building effective agent automations</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/en/">← All articles</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+<p>For personal study only. Copyright Anthropic and the original authors.</p>
 </div></footer>
+<script src="/assets/toc.js?v=6976fe5ebb"></script>
 </body>
 </html>

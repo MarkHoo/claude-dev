@@ -27,6 +27,7 @@ def asset_url(name):
 
 CSS_URL = asset_url('style.css')
 APP_JS_URL = asset_url('app.js')
+TOC_JS_URL = asset_url('toc.js')
 
 CARD_RE = re.compile(
     r'<a class="card" href="/posts/([^/]+)/" data-cat="([^"]+)"'
@@ -47,14 +48,12 @@ HEAD = '''<!doctype html>
 <header class="top"><div class="wrap">
 <a class="brand" href="/en/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/en/">All articles</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
 <a class="lang-switch" href="{alt_path}" hreflang="zh-CN" lang="zh-CN">简体中文</a>
 </nav></div></header>
 '''
 
 FOOT = '''<footer class="bot"><div class="wrap">
-<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+<p>For personal study only. Copyright Anthropic and the original authors.</p>
 </div></footer>
 '''
 
@@ -83,10 +82,38 @@ def load_en(slug):
 def toc_html(heads):
     items = [f'<li class="lv{lv}"><a href="#{hid}">{htxt}</a></li>'
              for lv, hid, htxt in heads if lv in (2, 3)]
-    return '<nav class="toc"><div class="toc-h">Contents</div><ul>\n' + '\n'.join(items) + '\n</ul></nav>'
+    return ('<div class="toc-panel">\n'
+            '<div class="toc-head"><span class="toc-title">Contents</span>'
+            '<span class="toc-pct" id="toc-pct">0%</span></div>\n'
+            '<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>\n'
+            '<nav class="toc" id="toc-list"><ul>\n'
+            + '\n'.join(items) + '\n</ul></nav>\n</div>')
 
 
-def article_page(meta):
+def post_nav(rows, titles, slug):
+    """按首页顺序生成英文的上一篇 / 下一篇标题卡片。"""
+    i = next((k for k, r in enumerate(rows) if r['slug'] == slug), -1)
+
+    def card(row, cls, label, arrow, arrow_first):
+        if row is None:
+            return '<div class="navslot"></div>'
+        arrow_html = f'<span class="nav-arrow">{arrow}</span>'
+        body = (f'<span class="nav-body">'
+                f'<span class="nav-label">{label} · {esc(row["cat"])}</span>'
+                f'<span class="nav-title">{esc(titles[row["slug"]])}</span>'
+                f'</span>')
+        inner = arrow_html + body if arrow_first else body + arrow_html
+        return f'<a class="navcard {cls}" href="/en/posts/{row["slug"]}/">{inner}</a>'
+
+    prev = rows[i - 1] if i > 0 else None
+    nxt = rows[i + 1] if 0 <= i < len(rows) - 1 else None
+    return ('<nav class="postnav" aria-label="Adjacent articles">'
+            + card(prev, 'prev', 'Previous', '←', True)
+            + card(nxt, 'next', 'Next', '→', False)
+            + '</nav>')
+
+
+def article_page(meta, rows, titles):
     slug = meta['slug']
     title, sub, author, date, url, body = load_en(slug)
     heads = render._headings(body, slug, '/media', '/en/posts')
@@ -98,18 +125,20 @@ def article_page(meta):
         alt_path=f'/posts/{slug}/',
         css=CSS_URL,
     )
-    page += f'<div class="wrap"><article class="post">\n<h1>{esc(title)}</h1>\n'
+    page += '<div class="wrap reading">\n'
+    page += f'<aside class="toc-side">\n{toc_html(heads)}\n</aside>\n'
+    page += f'<article class="post">\n<h1>{esc(title)}</h1>\n'
     page += (f'<div class="postmeta"><span class="tag">{esc(meta["cat"])}</span>'
              f'<span>{esc(author)}</span><span>{date}</span>'
              f'<span><a href="{esc(url)}" target="_blank" rel="noopener">View original</a></span></div>\n')
-    page += toc_html(heads) + '\n'
     # 与中文版保持同样的头部信息块，切换语言时版面不跳动
     page += f'<p>{esc(sub)}</p>\n'
     page += (f'<ul>\n<li>Published: {date}</li>\n'
              f'<li>URL: <a href="{esc(url)}" target="_blank" rel="noopener">{esc(url)}</a></li>\n</ul>\n<hr>\n')
     page += content
+    page += post_nav(rows, titles, slug)
     page += '\n<p class="backlink"><a href="/en/">← All articles</a></p>\n</article></div>\n'
-    page += FOOT + '</body>\n</html>\n'
+    page += FOOT + f'<script src="{TOC_JS_URL}"></script>\n</body>\n</html>\n'
     return page
 
 
@@ -130,10 +159,7 @@ def index_page(rows):
         f'{"All" if c == "all" else c}</button>' for c in cats)
     page = HEAD.format(title='claude.dev · Articles', desc='English articles from claude.dev',
                        alt=f'{SITE}/', alt_path='/', css=CSS_URL)
-    page += '<div class="wrap">\n<section class="hero">\n<h1>claude.dev articles</h1>\n'
-    page += (f'<p class="sub">Every article from <a href="https://claude.dev/" target="_blank" '
-             f'rel="noopener">claude.dev</a> in the original English, with images and videos kept locally, '
-             f'{len(rows)} articles in all. Press <kbd>/</kbd> to search.</p>\n')
+    page += '<div class="wrap">\n<section class="hero">\n'
     page += ('<div class="search"><input id="q" type="search" placeholder="Search title, author, summary…" '
              'autocomplete="off"><span class="count" id="count"></span></div>\n')
     page += f'<div class="chips">{chips}</div>\n</section>\n<div class="grid" id="grid">\n'
@@ -184,13 +210,11 @@ NOT_FOUND = """<!doctype html>
 <header class="top"><div class="wrap">
 <a class="brand" href="/en/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/en/">All articles</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
 <a class="lang-switch" href="/404.html" hreflang="zh-CN" lang="zh-CN">简体中文</a>
 </nav></div></header>
 <div class="wrap"><h1>404</h1><p class="sub">This page doesn't exist. <a href="/en/">Back to all articles</a></p></div>
 <footer class="bot"><div class="wrap">
-<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+<p>For personal study only. Copyright Anthropic and the original authors.</p>
 </div></footer>
 </body>
 </html>
@@ -210,10 +234,12 @@ def sitemap(rows):
 
 def main():
     rows = read_meta()
+    titles = {r['slug']: load_en(r['slug'])[0] for r in rows}
     for r in rows:
         d = os.path.join(EN_DIR, 'posts', r['slug'])
         os.makedirs(d, exist_ok=True)
-        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(article_page(r))
+        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(
+            article_page(r, rows, titles))
     os.makedirs(EN_DIR, exist_ok=True)
     open(os.path.join(EN_DIR, 'index.html'), 'w', encoding='utf-8').write(index_page(rows))
     open(os.path.join(EN_DIR, '404.html'), 'w', encoding='utf-8').write(

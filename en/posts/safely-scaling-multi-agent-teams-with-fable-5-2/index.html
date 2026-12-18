@@ -12,14 +12,14 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="/en/">claude<span>.dev</span></a>
 <nav class="top-nav">
-<a href="/en/">All articles</a>
-<a href="https://claude.dev/" target="_blank" rel="noopener">Original site</a>
 <a class="lang-switch" href="/posts/safely-scaling-multi-agent-teams-with-fable-5-2/" hreflang="zh-CN" lang="zh-CN">简体中文</a>
 </nav></div></header>
-<div class="wrap"><article class="post">
-<h1>Safely scaling multi-agent teams with Claude Fable 5.2</h1>
-<div class="postmeta"><span class="tag">Agents</span><span>Barry Zhang, Tianyi Peng, Elle Najt, Keller Scholl, and Lance Martin</span><span>2026-11-09</span><span><a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/" target="_blank" rel="noopener">View original</a></span></div>
-<nav class="toc"><div class="toc-h">Contents</div><ul>
+<div class="wrap reading">
+<aside class="toc-side">
+<div class="toc-panel">
+<div class="toc-head"><span class="toc-title">Contents</span><span class="toc-pct" id="toc-pct">0%</span></div>
+<div class="toc-track"><div class="toc-track-fill" id="toc-fill"></div></div>
+<nav class="toc" id="toc-list"><ul>
 <li class="lv2"><a href="#problem">Problem</a></li>
 <li class="lv2"><a href="#harness">Harness</a></li>
 <li class="lv3"><a href="#tools">Tools</a></li>
@@ -36,6 +36,11 @@
 <li class="lv3"><a href="#the-lead-assigned-the-team-to-langlandstunnell">The lead assigned the team to Langlands–Tunnell</a></li>
 <li class="lv2"><a href="#conclusions">Conclusions</a></li>
 </ul></nav>
+</div>
+</aside>
+<article class="post">
+<h1>Safely scaling multi-agent teams with Claude Fable 5.2</h1>
+<div class="postmeta"><span class="tag">Agents</span><span>Barry Zhang, Tianyi Peng, Elle Najt, Keller Scholl, and Lance Martin</span><span>2026-11-09</span><span><a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/" target="_blank" rel="noopener">View original</a></span></div>
 <p>How a team of 1,000 agents running an early version of Claude Fable 5.2 reproduced a formal proof of Fermat&#x27;s Last Theorem with general tools, a shared database, and layered safety controls.</p>
 <ul>
 <li>Published: 2026-11-09</li>
@@ -152,11 +157,12 @@
 <p>This result doesn’t obviate the need for domain-specific harnesses or platforms. Prove2Me, for example, may still improve efficiency by helping agents compile Lean code faster and letting them search for and reuse human results.</p>
 <p>Human direction can also still be useful at certain points. Agents tend to give up on hard problems and misjudge their difficulty. Early on, helpers judged 47 of the 60 statements infeasible within the run’s budget, yet the team went on to prove most of them. Human encouragement at such moments can keep agents from stopping too early.</p>
 <p><a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents" target="_blank" rel="noopener">Carefully designed safety boundaries</a> gave us the confidence to run this experiment in the first place. Claude could tackle the problem however it chose with the tools we provided, but only inside a sandbox with no network access and under two separate monitors.</p>
-<p>We expect these methods to evolve quickly, and as teams like this one take on harder work, the safety boundaries around them will need to keep pace. We believe that multi-agent teams, scaled safely, will help solve some of our most challenging problems in the years to come.</p>
+<p>We expect these methods to evolve quickly, and as teams like this one take on harder work, the safety boundaries around them will need to keep pace. We believe that multi-agent teams, scaled safely, will help solve some of our most challenging problems in the years to come.</p><nav class="postnav" aria-label="Adjacent articles"><a class="navcard prev" href="/en/posts/which-claude-model-should-you-build-with/"><span class="nav-arrow">←</span><span class="nav-body"><span class="nav-label">Previous · Playbooks</span><span class="nav-title">Which Claude model should you build with? Fable, Opus, Sonnet, or Haiku</span></span></a><a class="navcard next" href="/en/posts/solving-code-review-at-anthropic/"><span class="nav-body"><span class="nav-label">Next · Engineering</span><span class="nav-title">How the Claude Code team does code review</span></span><span class="nav-arrow">→</span></a></nav>
 <p class="backlink"><a href="/en/">← All articles</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>Articles are republished from <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a> in their original English. Copyright Anthropic and the original authors; for personal reading only.</p>
+<p>For personal study only. Copyright Anthropic and the original authors.</p>
 </div></footer>
+<script src="/assets/toc.js?v=6976fe5ebb"></script>
 </body>
 </html>
