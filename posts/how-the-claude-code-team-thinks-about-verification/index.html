@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Claude Code 团队如何看待验证 · claude.dev 中文</title>
-<meta name="description" content="端到端测试、属性测试和差分测试如何让编码智能体用证据验证工作，以及 Claude Code 团队如何确保验证器可信。">
+<meta name="description" content="端到端测试、属性测试和差分测试如何让编码智能体用证据验证自己的工作，以及 Claude Code 团队如何确保验证器保持诚实可靠。">
 <link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/how-the-claude-code-team-thinks-about-verification/">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
@@ -20,105 +20,106 @@
 <h1>Claude Code 团队如何看待验证</h1>
 <div class="postmeta"><span class="tag">工程实践</span><span>Addy Osmani</span><span>2026-11-16</span><span><a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener">查看原文</a></span></div>
 <nav class="toc"><div class="toc-h">目录</div><ul>
-<li class="lv2"><a href="#not-all-tests-are-created-equal-3-tests-worth-investing-in">并非所有测试都同等重要：3 种值得投入的测试</a></li>
+<li class="lv2"><a href="#not-all-tests-are-created-equal-3-tests-worth-investing-in">并非所有测试都生而平等：三种值得投入的测试</a></li>
 <li class="lv3"><a href="#e2e-tests">端到端测试</a></li>
-<li class="lv3"><a href="#property-tests-constraints-that-cant-break">属性测试：不会被破坏的约束</a></li>
-<li class="lv3"><a href="#differential-tests-the-old-system-is-the-oracle">差分测试：以旧系统为准</a></li>
+<li class="lv3"><a href="#property-tests-constraints-that-cant-break">属性测试：不可打破的约束</a></li>
+<li class="lv3"><a href="#differential-tests-the-old-system-is-the-oracle">差分测试：旧系统就是判据</a></li>
 <li class="lv2"><a href="#how-the-claude-code-team-thinks-about-verification">Claude Code 团队如何看待验证</a></li>
-<li class="lv3"><a href="#verification-means-running-the-change">验证意味着运行该变更</a></li>
-<li class="lv3"><a href="#failing-tests-require-human-attention">失败的测试需要人工关注</a></li>
-<li class="lv3"><a href="#code-owners-write-their-own-checks">代码所有者编写自己的检查规则</a></li>
-<li class="lv3"><a href="#reliability-checks-trigger-on-the-diff">可靠性检查基于差异触发</a></li>
-<li class="lv3"><a href="#one-reviewer-multiple-rounds">一位审阅者，多轮审阅</a></li>
-<li class="lv3"><a href="#changes-cant-modify-their-own-checks">变更无法修改自身的检查</a></li>
-<li class="lv3"><a href="#start-a-new-gate-in-observe-mode">以观察模式启动新的 gate</a></li>
-<li class="lv3"><a href="#test-your-checks-on-what-actually-matters">用真正重要的事项检验你的检查项</a></li>
-<li class="lv3"><a href="#turn-misses-into-rules">将遗漏转化为规则</a></li>
-<li class="lv2"><a href="#good-tests-good-results">好测试，好结果</a></li>
-</ul></nav><p>端到端测试、属性测试和差分测试如何让编码智能体用证据验证自己的工作，以及 Claude Code 团队如何确保验证器诚实可信。</p>
+<li class="lv3"><a href="#verification-means-running-the-change">验证意味着把改动跑起来</a></li>
+<li class="lv3"><a href="#failing-tests-require-human-attention">失败的测试需要人来关注</a></li>
+<li class="lv3"><a href="#code-owners-write-their-own-checks">代码负责人写自己的检查</a></li>
+<li class="lv3"><a href="#reliability-checks-trigger-on-the-diff">可靠性检查由 diff 触发</a></li>
+<li class="lv3"><a href="#one-reviewer-multiple-rounds">一位评审者，多轮评审</a></li>
+<li class="lv3"><a href="#changes-cant-modify-their-own-checks">改动不能修改自己的检查</a></li>
+<li class="lv3"><a href="#start-a-new-gate-in-observe-mode">以观察模式启动新的门槛</a></li>
+<li class="lv3"><a href="#test-your-checks-on-what-actually-matters">用真正重要的东西来测试你的检查</a></li>
+<li class="lv3"><a href="#turn-misses-into-rules">把漏检变成规则</a></li>
+<li class="lv2"><a href="#good-tests-good-results">好的测试，好的结果</a></li>
+</ul></nav>
+<p>端到端测试、属性测试和差分测试如何让编码智能体用证据验证自己的工作，以及 Claude Code 团队如何确保验证器保持诚实可靠。</p>
 <ul>
-<li>发布日期：2026-11-16</li>
-<li>网址：<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener">https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/</a></li>
+<li>发布于：2026-11-16</li>
+<li>原文地址：<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener">https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/</a></li>
 </ul>
 <hr>
-<p>在 Claude Code 团队中，我们的绝大多数代码（约 90%）都由 Claude 编写，并由 Claude <a href="/posts/solving-code-review-at-anthropic/">审查</a>。在这样的规模下，我们如何赋予智能体用证据验证自身工作的能力，变得极其重要。</p>
-<p>验证循环是让你把更多工作交给 Claude 的基础构件。没有它们，你实际上一次只能运行一两个 Claude，因为所有内容都得亲自检查。有了它们，你可以并行运行数十个甚至数百个 Claude。</p>
-<p>原因在于，为智能体提供一种<a href="https://claude.com/blog/building-verification-loops-in-claude-code-with-skills" target="_blank" rel="noopener">验证其输出的方式</a>，能有效提升质量。在围绕结构化文件生成的内部测试中，让一个独立的评分器依据评分标准检查 Claude 的工作，相比标准提示循环，<a href="https://claude.com/blog/claude-managed-agents" target="_blank" rel="noopener">将任务成功率最高提升了 10 个百分点</a>，其中最困难的问题提升最大。</p>
-<p>过去验证起来成本高昂的事情（测试、基准测试、规格说明、真实的端到端运行），如今向智能体请求即可低成本获得。和代码一样，智能体可以快速生成测试、基准测试和规格说明。一旦生成，这些测试和基准测试就会作为软件运行，因此可以频繁执行，而无需额外消耗大量 token。</p>
-<p>你也可以利用结果提升智能体在该任务上的表现，从而形成验证闭环。例如，如果某个智能体反复未通过一项检查日志中是否包含用户数据的测试，你可以创建一个 hook，或在 CLAUDE.md 中写入一条更明确的规则，以避免今后出现类似问题。这基本能避免问题再次发生。</p>
-<p>那么，如果验证对于高速产出高质量代码至关重要，你应该使用哪些类型的测试，又该如何在整个流水线中应用它们？本文回答了这些问题，并分享了 <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> 团队所使用的流程。</p>
-<h2 id="not-all-tests-are-created-equal-3-tests-worth-investing-in">并非所有测试都同等重要：3 种值得投入的测试</h2>
-<p>无论选择哪种测试类型，都有一些需要避免的失败模式。</p>
-<p>如果测试不稳定，你等于在训练智能体重新运行测试，而不是修复导致失败的代码。如果测试运行缓慢，智能体在多个批次中执行的测试就会更少，从而难以准确定位问题。开销更大的测试最好安排在提交变更之前运行。</p>
-<p>现在，我认为最值得投入的三类测试如下。</p>
+<p>在 Claude Code 团队，我们绝大多数代码（约 90%）由 Claude 编写并<a href="/posts/solving-code-review-at-anthropic/">由 Claude 审查</a>。在这样的规模下，我们如何装备智能体、让它们用证据验证自己的工作，变得极其重要。</p>
+<p>验证循环是让你把更多工作交给 Claude 的基石。没有它，你一次其实只能跑一两个 Claude，因为每件事都得你亲自检查。有了它，你可以并行跑几十个甚至上百个。</p>
+<p>这是因为给智能体<a href="https://claude.com/blog/building-verification-loops-in-claude-code-with-skills" target="_blank" rel="noopener">一种验证其输出的方法</a>是提升质量的有效途径。在围绕结构化文件生成的内部测试中，用一个独立的评分器对照评分标准检查 Claude 的工作，相比标准的提示词循环<a href="https://claude.com/blog/claude-managed-agents" target="_blank" rel="noopener">把任务成功率最多提升了 10 个百分点</a>，而在最难的问题上收益最大。</p>
+<p>曾经验证起来昂贵的东西（测试、基准、规格、真实的端到端运行），如今向智能体索取变得廉价。和代码一样，智能体能快速生成测试、基准和规格。而一旦生成，这些测试和基准就作为软件运行，因此可以随时频繁运行，不用消耗多少额外词元。</p>
+<p>你也可以通过结果来闭合验证循环，提升智能体在该任务上的表现。例如，如果一个智能体反复通不过某个检查日志里是否有用户数据的测试，你就可以创建一个钩子，或在 CLAUDE.md 里写一条更明确的规则，避免将来再出问题。这（大体上）能防止问题重演。</p>
+<p>那么，如果验证对于高速产出高质量代码至关重要，你该用哪些类型的测试，又该如何在整个流程中运用它们？本文回答这些问题，并分享 <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> 团队所用的流程。</p>
+<h2 id="not-all-tests-are-created-equal-3-tests-worth-investing-in">并非所有测试都生而平等：三种值得投入的测试</h2>
+<p>无论你选哪种测试类型，都有几种失败模式要避免。</p>
+<p>如果你的测试不稳定（flaky），你会把智能体训练成重跑测试而不是修复出错的代码。如果你的测试很慢，智能体在各批次中做的测试就会更少，从而难以定位问题。较重的测试最好在你提交改动之前部署。</p>
+<p>现在，来看看我认为最值得投入的三种测试。</p>
 <h3 id="e2e-tests">端到端测试</h3>
-<p>如果只能专注于一种测试类型，那就选择端到端测试。这些测试描述真实的用户流程，例如将商品加入购物车、结账，以及进入确认页面。</p>
-<p>E2E 测试之所以如此有效，是因为它们很难蒙混过关——要么整个功能可用，要么不可用。它们还有明确的完成标准，并能具体告诉你哪里出了问题。</p>
-<p><img alt="单元测试失败与端到端测试失败对比。左侧：checkout.test.ts 只显示“FAIL checkout.test.ts / Error: Timeout after 30s”，配文为“盲目试错：没有步骤，也没有追踪信息。”右侧：checkout.spec.ts 显示步骤追踪（Register、Add item to cart、Checkout failed、See confirmation page not reached）、shop.example/checkout 的截图，其中显示“支付表单加载失败”和处于禁用状态的“Place order”按钮，以及“失败步骤：Checkout：‘Place order’ 一直处于禁用状态，因为支付表单从未加载”，配文为“截图、追踪信息，以及对失败步骤的描述。”" src="/media/how-the-claude-code-team-thinks-about-verification/3c9c60f4b0696a20f33ef62b6ddcb99c322fd19c440c28de234a6c804f7912a4.png"></p>
-<p><em>单元测试可能显示 “Error: Timeout after 30 seconds”，而端到端测试则可以展示一张截图，并附上对故障的描述。</em></p>
-<p>虽然单元测试速度更快，也更少出现偶发失败，但即使通过了这些测试，功能仍可能被破坏。这是因为智能体和测试都没有把握完整的任务。</p>
-<p>借助端到端测试，让智能体能够直接操作和观察真实运行的系统，是非常有效的。你可以使用一项技能，通过 <a href="https://chromedevtools.github.io/devtools-protocol/" target="_blank" rel="noopener">CDP</a>、模拟器或 API 测试框架等工具来启动、驱动并检查应用。</p>
-<p>功能地图可以作为智能体的指南和评分标准，因为智能体通常会从用户视角列出各项功能，并描述路径、键盘快捷键、选择器和预期结果。</p>
-<h3 id="property-tests-constraints-that-cant-break">属性测试：不会被破坏的约束</h3>
-<p>很多测试都是基于你预想可能出错的情况设计的。属性测试则关注人们容易忽略的边界情况，而这正是智能体经常失败的地方。</p>
-<p>你首先写下一条你认为绝不会失败的断言，然后使用测试库（<a href="https://fast-check.dev/" target="_blank" rel="noopener">fast-check</a> 用于 JS/TS、<a href="https://hypothesis.readthedocs.io/en/latest/" target="_blank" rel="noopener">Hypothesis</a> 用于 Python、<a href="https://proptest-rs.github.io/proptest/" target="_blank" rel="noopener">proptest</a> 用于 Rust 等）生成数千个输入，试图推翻它。</p>
-<p>几乎每个软件项目都有许多属性，例如：</p>
+<p>如果只能专注一种测试类型，选端到端。这类测试描述真实的用户流程，比如把商品加入购物车、结账、进入确认页面。</p>
+<p>端到端测试如此有效，是因为它们难以糊弄——要么整个功能能用，要么不能用。它们还有明确的完成标准，能具体告诉你哪里坏了。</p>
+<p><img alt="单元测试失败与端到端测试失败的对比。左：checkout.test.ts 只显示“FAIL checkout.test.ts / Error: Timeout after 30s”，配文“盲目射击。没有步骤，没有踪迹。”右：checkout.spec.ts 显示一条步骤轨迹（注册、加商品到购物车、结账失败、未到达确认页）、一张 shop.example/checkout 的截图（显示“支付表单加载失败”和一个禁用的“下单”按钮），以及“哪一步失败了：结账——因为支付表单从未加载，‘下单’一直处于禁用状态”，配文“截图、轨迹，以及对失败步骤的描述。”" src="/media/how-the-claude-code-team-thinks-about-verification/3c9c60f4b0696a20f33ef62b6ddcb99c322fd19c440c28de234a6c804f7912a4.png"></p>
+<p><em>单元测试可能只显示“Error: Timeout after 30 seconds”，而端到端测试能给出一张截图，并描述哪里出了问题。</em></p>
+<p>虽然单元测试更快、更不容易不稳定，但有可能通过单元测试却仍然破坏了功能。这是因为智能体和测试都不理解完整的任务。</p>
+<p>有了端到端测试，让智能体对真实运行中的系统有“手和眼”是很有效的。你可以用一个技能，借助 <a href="https://chromedevtools.github.io/devtools-protocol/" target="_blank" rel="noopener">CDP</a>、模拟器或 API 框架等工具来启动、驱动和检查应用。</p>
+<p>功能地图可以作为智能体的指引和评分标准，因为它们通常从用户视角列出功能，并描述路径、键盘快捷键、选择器和预期结果。</p>
+<h3 id="property-tests-constraints-that-cant-break">属性测试：不可打破的约束</h3>
+<p>很多测试基于你认为可能出错的地方。属性测试关注的是人们容易遗漏的边界情况，而这正是智能体经常失败的地方。</p>
+<p>你先写一条你认为不会失败的断言，然后用测试库（JS/TS 用 <a href="https://fast-check.dev/" target="_blank" rel="noopener">fast-check</a>，Python 用 <a href="https://hypothesis.readthedocs.io/en/latest/" target="_blank" rel="noopener">Hypothesis</a>，Rust 用 <a href="https://proptest-rs.github.io/proptest/" target="_blank" rel="noopener">proptest</a> 生成成千上万的输入，试图证明你错了。</p>
+<p>几乎每个软件项目里都有很多属性，例如：</p>
 <ul>
-<li><strong>往返编码</strong>：“如果你对 X 编码，再将其解码回来，得到的仍是 X。”这同样适用于解析和序列化。</li>
-<li><strong>不变量</strong>：必须始终为真的条件，例如“账户余额永远不能为负”。</li>
-<li><strong>幂等性</strong>：执行某项操作（迁移、归一化、重试）两次与执行一次的效果相同。</li>
-<li><strong>等价性</strong>：优化后的代码与简单但正确的代码产生相同结果。</li>
+<li><strong>往返编码</strong>：“如果你把 X 编码，再解码回来，得到的是 X。”这对解析和序列化同样适用。</li>
+<li><strong>不变量</strong>：必须始终为真的东西，比如“账户余额永远不能为负”。</li>
+<li><strong>幂等性</strong>：做某个动作（迁移、归一化、重试）两次，效果与做一次相同。</li>
+<li><strong>等价性</strong>：优化后的代码与朴素但正确的代码产生相同结果。</li>
 </ul>
-<p>属性库是一种很好的方式，可以引入那些并非由创建原始代码的智能体带着同样偏差生成的边界情况，从而检验智能体是否真正符合预期。当规格说明已经与生产环境中的实际行为发生偏离，不再能作为可靠的验证依据时，它们对重写尤其有帮助。</p>
-<h3 id="differential-tests-the-old-system-is-the-oracle">差分测试：以旧系统为准</h3>
-<p>差分测试对于期望功能保持不变的<a href="https://claude.com/resources/articles/ai-code-migration" target="_blank" rel="noopener">大规模迁移</a>用例尤其有效。对于这类测试，你需要用相同的输入分别运行旧系统和新系统，并查看结果是否不同。如果结果不同，就说明存在一个需要修复的 bug 或破坏性变更。</p>
-<p>差分测试的关键是使用随机生成的输入或生产流量样本。你还应对空白字符等无关因素进行归一化处理，并在新环境本应不同于旧环境时维护一份已批准变更列表。</p>
+<p>属性库是让智能体保持诚实的好办法，因为它用的边界情况，和写出原始代码的智能体并非出于同样的偏见。当规格已经偏离生产行为、不再是可靠的验证来源时，它们对重写尤其有帮助。</p>
+<h3 id="differential-tests-the-old-system-is-the-oracle">差分测试：旧系统就是判据</h3>
+<p>差分测试对<a href="https://claude.com/resources/articles/ai-code-migration" target="_blank" rel="noopener">大规模迁移</a>场景特别有效，因为这类场景期望功能保持不变。做这类测试时，你用相同的输入同时运行旧系统和新系统，看结果是否不同。如果不同，就存在一个 bug 或破坏性改动需要修复。</p>
+<p>差分测试的关键是使用随机生成的输入，或生产流量的样本。你还要把空白字符之类无关因素归一化，并为新环境理应与旧环境不同的情况保留一份已批准的变更清单。</p>
 <h2 id="how-the-claude-code-team-thinks-about-verification">Claude Code 团队如何看待验证</h2>
-<p>我们此前曾撰文介绍<a href="/posts/solving-code-review-at-anthropic/">Anthropic 的代码评审如何运作</a>，但本文旨在更深入地探讨我们如何验证自己的工作。</p>
-<h3 id="verification-means-running-the-change">验证意味着运行该变更</h3>
-<p>端到端运行应用比测试更重要。你不会在没有先在模拟器中试用的情况下发布 iOS 改动，Claude 也是如此。</p>
-<p>Claude 可以像人类或 QA 工程师一样测试整个应用。可以让它使用 <a href="https://claude.com/claude-in-chrome" target="_blank" rel="noopener">Claude Chrome extension</a> 进行网页改动，使用 iOS 或 Android MCP 处理移动端，使用 computer use 处理桌面端，或者本地运行服务以完成后端工作。</p>
-<p>若要将如何启动模拟器或运行应用的方式固化为规范，可以<a href="/posts/lessons-from-building-claude-code-how-we-use-skills/">创建一个名为 verify 的技能</a>。将其放在仓库中的 .claude/skills/ 文件夹下，尽量靠近相关代码，并根据需要添加任意多个。Claude 知道在提交更改前使用 verify 技能。</p>
-<p>那么，就要投入精力把你的 verify skill 做得快速且可靠。让 Claude 对它进行迭代并做压力测试。它是你的冒烟测试框架，所以你希望它稳如磐石。</p>
-<p>当你为 Claude 提供一种对改动进行端到端冒烟测试的方式时，效果会好得多。你会看到它像人一样更快地进行迭代并发现真正的错误。在 Anthropic，我们几乎所有改动都是这样测试的。</p>
-<h3 id="failing-tests-require-human-attention">失败的测试需要人工关注</h3>
-<p>没有人能审阅每一项变更，因此我们把失败情况作为判断哪些变更需要人工介入的一个依据。Claude 运行检查，并<a href="/posts/the-work-after-you-open-a-pr/">尝试修复所有失败项</a>。如果某项检查在三轮尝试后仍然失败，Claude 就会停止并交由人工处理。</p>
-<h3 id="code-owners-write-their-own-checks">代码所有者编写自己的检查规则</h3>
-<p>代码的负责人会为它编写检查规则，并不断打磨这些规则，直到它们能标出负责人会标出的问题。当某个检查需要审阅者介入时，它应说明原因，这样审阅者就不必从 diff 中自行推断。</p>
-<h3 id="reliability-checks-trigger-on-the-diff">可靠性检查基于差异触发</h3>
-<p>我们维护一份包含 39 个条目的可靠性检查清单，每个条目都有一个可从 diff 中识别的触发条件、一项检查，以及其背后的事故或 PR。其中一条是“--resume 加载旧会话记录”。当会话存储或消息类型发生变化时，我们会确认新字段能否安全加载，因为较旧的会话记录不会有这个字段。</p>
-<p>Claude 会读取 diff，并只检查触发条件命中的条目——通常是 3 到 10 项——这样任何人都不必记住过去发生过哪些故障。</p>
-<h3 id="one-reviewer-multiple-rounds">一位审阅者，多轮审阅</h3>
-<p>我们不会通过堆叠更多评审者来改进评审。在主要评审者之上再增加一个成本更高的评审者，往往不如直接调优主要评审者。相反，我们会使用一个 <a href="https://code.claude.com/docs/en/code-review-customize" target="_blank" rel="noopener">REVIEW.md</a>，其中写明评审者在这份代码中应关注什么。</p>
-<p>我们还认为，审查和验证轮次应当逐步递进、相互承接。我们会让每一轮都聚焦于此前轮次的上下文和过往失败案例，而不是从头重新检查所有内容。这样成本更低，也能发现更多问题。</p>
-<h3 id="changes-cant-modify-their-own-checks">变更无法修改自身的检查</h3>
-<p>如果一项变更能够修改用于评判它的检查，那么这个检查就失效了。Code Review 会从基线分支或默认分支读取 REVIEW.md 文件，<a href="https://code.claude.com/docs/en/code-review-customize" target="_blank" rel="noopener">绝不会从拉取请求的改动中读取</a>。Claude Code 团队会确保用于把关变更的规则位于变更无法修改的分支上。</p>
-<p>Claude Code 团队也会将审查绑定到具体的提交。如果审查进行期间有人推送代码，那么审查结果就不再有用。针对过时提交给出的通过审查毫无意义。</p>
-<p>团队也会先做低成本检查。如果智能体在没有本地测试前就推送代码，它本可以自己发现问题，却消耗了团队共享的评审和 CI 时间。在我们团队，Claude 会在发起拉取请求前运行测试、构建和 linter。你可以通过一个 <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">hook</a> 在 Claude 完成后运行测试，或设置 <a href="https://code.claude.com/docs/en/goal" target="_blank" rel="noopener">/goal</a> 为测试套件全部通过，来强制落实这一点。</p>
-<h3 id="start-a-new-gate-in-observe-mode">以观察模式启动新的 gate</h3>
-<p>在我们自己的仓库中，我们会给每个 commit 打上其验证方式的标记。这个标记甚至包含 "none"，这样我们就能查询出未经验证的 commit。</p>
-<p>我们还创建了一个提交门禁；如果会话中没有执行 /code-review 或 /verify，它可以阻止提交。我们为其设置了 off、observe 和 enforce 三种模式。</p>
-<p>观察模式会记录原本会被拦截的内容，以便我们检查是否存在误报，并确保不会影响任何人。</p>
-<p>强制模式会阻止提交。任何提交都可以在其提交信息中说明未通过验证的原因。如果本次会话中提交已被阻止两次，则下一次提交将被放行，以免 Claude 卡住——Claude Code 并非完美无缺。</p>
-<h3 id="test-your-checks-on-what-actually-matters">用真正重要的事项检验你的检查项</h3>
-<p>Claude Code 团队也会定期审视评审者本身。我们跟踪有多少已合并变更被回滚、有多少变更在合并前被维护者拒绝，以及一组规模匹配且未出现问题的变更。</p>
-<p>这也可以通过正式评估来实现。在我们的<a href="/posts/solving-code-review-at-anthropic/">代码审查文章</a>中，我们介绍了 Code Review 团队如何基于过往事故和回滚建立评估。针对每个示例，他们会把代码仓库还原到审查时的状态，并给出一句话的标准答案，说明 bug 是什么。只有正确描述目标 bug 的审查发现才会得分。他们使用已合并且稳定的变更作为对照，以防止过度标记。他们的调优集从用于评估系统的固定测试集中单独划分出来。</p>
-<p>他们还分别评估了原始发现、验证后阶段和最终复核阶段的召回率。这使他们能够判断系统是否会丢掉已经发现的缺陷。任何将这些都合并为一个端到端分数的评估，都无法体现这种细微差别。</p>
-<p>除了是否正确之外，我们关心的另一个维度是这项修改有多重要。优秀的评审者会发现大多数技术层面的正确性问题，但人们还会关心某个 bug 是必须修复、应该修复，还是只是一个小瑕疵。</p>
-<p>Code Review 正是基于这一思路，它会将内容标记为 <a href="https://code.claude.com/docs/en/code-review-pull-requests" target="_blank" rel="noopener">Important, Nit or Pre-existing</a>。“pre-existing” 标签表示，如果某个问题在本次改动之前就已存在，审查者不应要求作者为此负责。</p>
-<p>最后，Claude Code 团队将召回率调高到这样一个临界点：再继续提升就会变成对评测过拟合，而不是真正发现 bug。</p>
-<h3 id="turn-misses-into-rules">将遗漏转化为规则</h3>
-<p>在 Claude Code 仓库中，我们有两种将遗漏案例转化为规则的方法。第一种是从人工代码审查意见和 PR 回滚中提取模式，以识别常见问题。这些模式必须至少出现在两个 PR 中，并且能够从 diff 中识别出来，才会被视为潜在规则。随后，三个智能体会尝试反驳它们，并由人工在 PR 中审核和批准这些候选规则。</p>
-<p>第二种方法是对某个与已知事故相关的 PR 重新运行三个缺陷发现工具。如果其中至少两个发现了该缺陷，那么它就是一个可检测的缺陷。如果该缺陷在一个小改动中被漏掉，这说明存在一个值得在 REVIEW.md 中固化为规则的缺口。</p>
-<p>不稳定测试也按同样的规则处理。Claude 不能跳过它们、添加 sleep 等待，或者不断重试直到它们通过。如果找不到根因，它就会删除该测试，并记录原因。</p>
-<p>规则也需要清理。如果你放任不管，测试套件、验证步骤和 .md 文件只会不断膨胀，所以我们会定期整理它们。</p>
-<h2 id="good-tests-good-results">好测试，好结果</h2>
-<p>我们发现，让你的智能体能够通过强有力的反馈循环验证自己的工作成果，效果会大不相同。要像对待其他任何系统一样对待你的验证层：让它与被评判的改动保持隔离，不受这些改动影响，用你真正关心的 bug 来衡量它；当它漏掉问题时，把经验教训写下来，避免同类问题重复发生，并精简这些经验规则，让它们始终值得执行。</p>
-<p>这样做之后，你的工作就从逐一查看每个 diff，转变为明确“完成”的标准并审阅证据，而正是这一点让你能够同时运行多个 Claude。</p>
-<p class="backlink"><a href="/">← 返回全部文章</a></p>
+<p>我们此前写过<a href="/posts/solving-code-review-at-anthropic/">代码评审在 Anthropic 是如何运作的</a>，但本文旨在更深入地讲我们如何验证自己的工作。</p>
+<h3 id="verification-means-running-the-change">验证意味着把改动跑起来</h3>
+<p>把应用端到端跑起来，比测试更重要。你不会不在模拟器里试一下就发布一个 iOS 改动，对 Claude 也一样。</p>
+<p>Claude 能像人或 QA 工程师那样测试整个应用。对网页改动，让它使用 <a href="https://claude.com/claude-in-chrome" target="_blank" rel="noopener">Claude Chrome 扩展</a>；对移动端，用 iOS 或 Android MCP；对桌面端，用 computer use；对后端工作，让它在本地运行服务。</p>
+<p>要把如何启动模拟器或运行应用固化下来，<a href="/posts/lessons-from-building-claude-code-how-we-use-skills/">创建一个叫 verify 的技能</a>。把它放在仓库的 .claude/skills/ 文件夹里，尽可能靠近相关代码，需要多少个就建多少个。Claude 知道在提交改动前要使用 verify 技能。</p>
+<p>然后投入让 verify 技能又快又可靠。让 Claude 迭代它、对它做压力测试。它是你的冒烟测试框架，所以你希望它坚如磐石。</p>
+<p>当你给 Claude 一个端到端冒烟测试自己改动的方法，你会得到好得多的结果。你会看到它像人一样迭代、更快地抓住真正的错误。Anthropic 几乎所有改动都是这样测试的。</p>
+<h3 id="failing-tests-require-human-attention">失败的测试需要人来关注</h3>
+<p>没人能读完每一处改动，所以我们把失败作为判断什么需要人的一种方式。Claude 运行检查，并<a href="/posts/the-work-after-you-open-a-pr/">尝试修复任何失败</a>。如果某项检查在三轮之后仍然失败，Claude 就停下来，请人介入。</p>
+<h3 id="code-owners-write-their-own-checks">代码负责人写自己的检查</h3>
+<p>拥有代码的人为它编写检查，并不断打磨，直到它们能标记出负责人自己会标记的东西。当一项检查拉来一位评审者时，它应当说明原因，这样对方就不必从 diff 里自己推断。</p>
+<h3 id="reliability-checks-trigger-on-the-diff">可靠性检查由 diff 触发</h3>
+<p>我们维护一份包含 39 项的可靠性清单，每一项都有一个可从 diff 中读取的触发器、一项检查，以及背后的事故或 PR。其中一项是“--resume 加载旧会话记录”。当会话存储或消息类型发生变化时，我们会问一个新字段能否安全加载，因为较早的会话记录里没有它。</p>
+<p>Claude 读取 diff，只检查触发器匹配的项——通常是 3 到 10 项——所以没人需要记住过去的事故。</p>
+<h3 id="one-reviewer-multiple-rounds">一位评审者，多轮评审</h3>
+<p>我们并不试图通过叠加更多评审者来改进评审。在主要评审者之上再加一个更昂贵的评审者，往往不如调优主要评审者。相反，我们有一份 <a href="https://code.claude.com/docs/en/code-review-customize" target="_blank" rel="noopener">REVIEW.md</a>，说明评审者针对这份代码应当关注什么。</p>
+<p>我们还认为评审和验证的各轮次应当建立在彼此之上。我们把每一轮都指向早前轮次的上下文和过去的失败，而不是从头重新检查一切。这样更便宜，而且能发现更多问题。</p>
+<h3 id="changes-cant-modify-their-own-checks">改动不能修改自己的检查</h3>
+<p>如果一项改动能修改评判它的检查，那项检查就被破坏了。Code Review 从基线分支或默认分支读取 REVIEW.md 文件，<a href="https://code.claude.com/docs/en/code-review-customize" target="_blank" rel="noopener">绝不从拉取请求的改动中读取</a>。Claude Code 团队确保那些为改动设置门槛的规则，位于改动无法修改的分支上。</p>
+<p>Claude Code 团队还把评审保留给特定的提交。如果有人在评审进行期间推送，那么评审结果就不再有用。对一个过时提交的成功评审毫无意义。</p>
+<p>团队还先运行廉价的检查。如果智能体在本地测试之前就推送，它本可以自己抓住 bug，却消耗了共享的评审和 CI 时间。在我们团队，Claude 在打开拉取请求之前先运行测试、构建和 linter。你可以用一个在 Claude 完成时运行测试的<a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">钩子</a>，或一个测试套件通过的 <a href="https://code.claude.com/docs/en/goal" target="_blank" rel="noopener">/goal</a> 来强制这一点。</p>
+<h3 id="start-a-new-gate-in-observe-mode">以观察模式启动新的门槛</h3>
+<p>在我们自己的仓库里，我们给每个提交打上它是如何被验证的标记。标记甚至包括“none”，这样我们就能查询哪些改动没有经过验证。</p>
+<p>我们还创建了一个提交门槛：如果某次会话里没有包含 /code-review 或 /verify，它就能阻断该提交。我们把它设为三档：off（关闭）、observe（观察）和 enforce（强制）。</p>
+<p>观察模式会记录本该被阻断的东西，这样我们就能审查任何误报，确保没有人受影响。</p>
+<p>强制模式会阻断提交。任何提交都可以在提交信息里附上说明，解释它为何未经验证。如果一次会话中某个提交已被阻断两次，下一个就会被放行，以免 Claude 卡住——Claude Code 并不完美。</p>
+<h3 id="test-your-checks-on-what-actually-matters">用真正重要的东西来测试你的检查</h3>
+<p>Claude Code 团队还定期审查那些评审者。我们追踪有多少已合并的改动被回退、有多少改动在合并前被维护者拒绝，以及一组规模匹配的、始终干净的改动。</p>
+<p>这也可以通过一次正式的评测来做。在<a href="/posts/solving-code-review-at-anthropic/">我们的代码评审文章</a>里，我们描述了 Code Review 团队如何搭建一套基于过往事故和回退的评测。对每个样例，他们把仓库重建到评审当时的状态，并给出一句话说明 bug 是什么作为标准答案。只有正确描述了该 bug 的发现才算得分。他们用已合并且稳定的改动作为对照，防止过度标记。他们的调优集与用于评估系统的固定测试集是分开的。</p>
+<p>他们还分别评测了原始发现、验证后、最终评审三个阶段的召回率。这让他们看出系统是否丢掉了它本已发现的 bug。任何把这三阶段当成单一端到端分数的评测，都抓不到这种细微差别。</p>
+<p>除了有效性，我们关心的另一个维度是这项改动有多重要。一个好的评审者能抓住大多数技术上正确的东西，但人们关心的是某个 bug 属于必须修、应该修、还是无伤大雅。</p>
+<p>Code Review 正是这样做的，它会把事情标记为<a href="https://code.claude.com/docs/en/code-review-pull-requests" target="_blank" rel="noopener">重要、吹毛求疵或既有问题</a>。“既有问题”这个标记意味着评审者不该让作者为一个本来就存在的 bug 负责。</p>
+<p>最后，Claude Code 团队把召回率一路调到这样一个点：再往上改进就是在对评测过拟合，而不是在真正抓 bug 了。</p>
+<h3 id="turn-misses-into-rules">把漏检变成规则</h3>
+<p>在 Claude Code 仓库里，我们有两种把漏检案例变成规则的方法。第一种是从人工代码评审意见和 PR 回退中提取模式，识别常见问题。这些必须在至少两个 PR 中出现、且能从 diff 中识别出来，才会被当作潜在规则。三个智能体会尝试反驳它们，然后由人在一个 PR 中评审批准。</p>
+<p>第二种方法是对一个与已知事故关联的 PR 重放三个 bug 发现器。如果其中至少两个发现了 bug，它就是一个可检测的 bug。如果这个 bug 在一个小 diff 上被漏掉了，那这就是一个值得在 REVIEW.md 里变成规则的缺口。</p>
+<p>不稳定的测试受到同样处理。Claude 不能跳过它们、加 sleep 或重试直到通过。如果它找不到根本原因，它就删除测试并写下原因。</p>
+<p>规则也需要清理。测试套件、验证步骤和 .md 文件只有在你放任它们时才会增长，所以我们定期整理它们。</p>
+<h2 id="good-tests-good-results">好的测试，好的结果</h2>
+<p>我们发现，给智能体一种用强反馈循环验证自己工作的方法，会带来决定性的差别。把你的验证层当成任何其他系统来对待。让它远离它所评判的改动，用真正对你重要的 bug 给它打分，当它漏掉什么时把教训写下来以免重蹈覆辙，并定期清理这些教训，让它们始终值得运行。</p>
+<p>做到这些，你的工作就从阅读每一份 diff，转变为定义“完成”是什么样子、并审查证据——正是这一点，让你能同时运行很多个 Claude。</p>
+<p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>内容抓取自 <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a>，由 AI 翻译为简体中文，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+<p>本站为简体中文人工重译版，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
 </div></footer>
 </body>
 </html>

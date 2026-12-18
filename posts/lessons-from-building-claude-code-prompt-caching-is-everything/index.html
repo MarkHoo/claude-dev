@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>构建 Claude Code 的经验教训：提示缓存至关重要 · claude.dev 中文</title>
-<meta name="description" content="在 Claude Code 中优化提示词缓存的最佳实践，包括如何最有效地组织提示词、使用工具并叠加压缩机制。">
+<title>构建 Claude Code 的经验：提示词缓存就是一切 · claude.dev 中文</title>
+<meta name="description" content="在 Claude Code 中优化提示词缓存的最佳实践，包括如何最有效地组织提示词、使用工具，以及如何叠加上下文压缩。">
 <link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/lessons-from-building-claude-code-prompt-caching-is-everything/">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
@@ -17,84 +17,86 @@
 <a class="lang-switch" href="/en/posts/lessons-from-building-claude-code-prompt-caching-is-everything/" hreflang="en" lang="en">English</a>
 </nav></div></header>
 <div class="wrap"><article class="post">
-<h1>构建 Claude Code 的经验教训：提示缓存至关重要</h1>
+<h1>构建 Claude Code 的经验：提示词缓存就是一切</h1>
 <div class="postmeta"><span class="tag">工程实践</span><span>Thariq Shihipar</span><span>2026-04-30</span><span><a href="https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/" target="_blank" rel="noopener">查看原文</a></span></div>
 <nav class="toc"><div class="toc-h">目录</div><ul>
-<li class="lv2"><a href="#lay-out-your-prompt-for-caching">规划你的提示词以便缓存</a></li>
-<li class="lv2"><a href="#use-messages-for-updates">通过消息进行更新</a></li>
-<li class="lv2"><a href="#dont-change-models-mid-session">不要在会话中途切换模型</a></li>
-<li class="lv2"><a href="#never-add-or-remove-tools-mid-session">切勿在会话过程中添加或移除工具</a></li>
-<li class="lv3"><a href="#using-plan-mode-to-design-around-the-cache">使用 Plan Mode 设计绕过缓存的方案</a></li>
-<li class="lv3"><a href="#use-tool-search-to-defer-instead-of-remove">使用工具搜索来延后，而不是移除</a></li>
-<li class="lv2"><a href="#compacting-without-breaking-the-cache">在不破坏缓存的情况下压缩上下文</a></li>
-<li class="lv3"><a href="#the-solution-cache-safe-forking">解决方案：缓存安全的 fork</a></li>
+<li class="lv2"><a href="#lay-out-your-prompt-for-caching">为缓存排布提示词</a></li>
+<li class="lv2"><a href="#use-messages-for-updates">用消息传递更新</a></li>
+<li class="lv2"><a href="#dont-change-models-mid-session">不要在会话中途换模型</a></li>
+<li class="lv2"><a href="#never-add-or-remove-tools-mid-session">不要在会话中途增删工具</a></li>
+<li class="lv3"><a href="#using-plan-mode-to-design-around-the-cache">用计划模式围绕缓存做设计</a></li>
+<li class="lv3"><a href="#use-tool-search-to-defer-instead-of-remove">用工具搜索来延迟加载，而非移除</a></li>
+<li class="lv2"><a href="#compacting-without-breaking-the-cache">压缩上下文但不破坏缓存</a></li>
+<li class="lv3"><a href="#the-solution-cache-safe-forking">解决方案：缓存安全的分叉</a></li>
 <li class="lv2"><a href="#lessons-learned">经验教训</a></li>
-</ul></nav><p>在 Claude Code 中优化提示缓存的最佳实践，包括如何最有效地组织提示词、使用工具，以及分层叠加压缩机制。</p>
+</ul></nav>
+<p>在 Claude Code 中优化提示词缓存的最佳实践，包括如何最有效地组织提示词、使用工具，以及如何叠加上下文压缩。</p>
 <ul>
-<li>Author: Thariq Shihipar（技术团队成员）</li>
-<li>Published: 2026-04-30
-工程界常说“缓存主宰一切”，同样的规则也适用于智能体。</li>
+<li>发布于：2026-04-30</li>
+<li>原文地址：<a href="https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/" target="_blank" rel="noopener">https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/</a></li>
 </ul>
-<p>像 Claude Code 这样长时间运行的智能体产品之所以可行，是因为 <a href="https://x.com/RLanceMartin/status/2024573404888911886" target="_blank" rel="noopener"><strong>提示缓存</strong></a> 让我们能够复用此前往返调用中的计算结果，并显著降低延迟和成本。</p>
-<p>在 Claude Code，我们的整个运行框架都是围绕提示缓存构建的。较高的提示缓存命中率可以降低成本，并帮助我们为订阅套餐提供更宽松的速率限制，因此我们会针对提示缓存命中率设置告警，并在命中率过低时判定为 SEV。</p>
-<p>以下是我们在大规模优化提示缓存时学到的经验——这些经验往往有悖直觉。</p>
-<h2 id="lay-out-your-prompt-for-caching">规划你的提示词以便缓存</h2>
-<p><img alt="系统提示布局，从上到下：基础系统指令和工具（全局缓存）、CLAUDE.md 和 memory（按项目缓存）、env、MCP 和 output style 等会话状态（按会话缓存），以及每轮都会增长的消息。" src="/media/lessons-from-building-claude-code-prompt-caching-is-everything/8234c2ef7c2f5624440f380ddbd14ca13d87d3c3827148968c1a83a7d86b73f6.png"></p>
-<p><em>Claude Code 的系统提示词经过组织，使稳定不变的部分保持在缓存中，只有对话本身随着每一轮交互而增长。</em></p>
-<p>提示缓存通过前缀匹配来工作——API 会缓存从请求开头到每个 <code>cache_control</code> 断点之间的所有内容。这意味着你放置内容的顺序非常重要，你希望尽可能多的请求共享同一个前缀。</p>
-<p>如何组织提示词不仅影响缓存命中，也影响输出质量——<a href="https://claude.com/blog/best-practices-for-prompt-engineering" target="_blank" rel="noopener">提示词工程基础</a>是这门实践的另一半。</p>
-<p>做到这一点的最佳方式是先静态内容，后动态内容。在 <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> 中，具体体现为：</p>
+<hr>
+<p>工程界常说“缓存统治一切”（cache rules everything around me），这条规则对智能体同样成立。</p>
+<p>像 Claude Code 这样长时间运行的智能体产品之所以可行，靠的是<a href="https://x.com/RLanceMartin/status/2024573404888911886" target="_blank" rel="noopener"><strong>提示词缓存</strong></a>，它让我们能复用之前往返的计算，显著降低延迟和成本。</p>
+<p>在 Claude Code，我们整个框架都是围绕提示词缓存构建的。高缓存命中率能降低成本，并帮我们为订阅套餐提供更宽松的速率限制，所以我们对提示词缓存命中率设置了告警，一旦太低就宣告为严重事故（SEV）。</p>
+<p>以下是我们在大规模优化提示词缓存中学到的（往往反直觉的）经验。</p>
+<h2 id="lay-out-your-prompt-for-caching">为缓存排布提示词</h2>
+<p><img alt="系统提示词布局，从上到下：基础系统指令与工具（全局缓存）、CLAUDE.md 与记忆（按项目缓存）、会话状态如 env、MCP 和输出风格（按会话缓存），以及每轮都在增长的对话消息。" src="/media/lessons-from-building-claude-code-prompt-caching-is-everything/8234c2ef7c2f5624440f380ddbd14ca13d87d3c3827148968c1a83a7d86b73f6.png"></p>
+<p><em>Claude Code 的系统提示词这样组织：稳定的部分保持缓存，只有对话本身逐轮增长。</em></p>
+<p>提示词缓存通过前缀匹配工作——API 会缓存从请求开头到每个 <code>cache_control</code> 断点之间的所有内容。这意味着你放置内容的顺序极其重要，你希望尽可能多的请求共享同一前缀。</p>
+<p>提示词的组织方式不只影响缓存命中，也影响输出质量——<a href="https://claude.com/blog/best-practices-for-prompt-engineering" target="_blank" rel="noopener">提示词工程基础</a>是这门学问的另一半。</p>
+<p>最好的做法是静态内容在前、动态内容在后。对 <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> 来说是这样：</p>
 <ol>
-<li><strong>静态系统提示词</strong> 与工具（全局缓存）</li>
+<li><strong>静态系统提示词</strong>与工具（全局缓存）</li>
 <li><strong>CLAUDE.md</strong>（在项目内缓存）</li>
 <li><strong>会话上下文</strong>（在会话内缓存）</li>
 <li><strong>对话消息</strong></li>
 </ol>
-<p>这样可以让尽可能多的会话共享缓存命中。</p>
-<p>但这种做法可能出人意料地脆弱。我们以前曾出于各种原因打破过这种顺序，包括：在静态 system prompt 中放入详细时间戳、以非确定性方式打乱工具定义的顺序，以及更新工具参数（例如 Agent tool 可以调用哪些智能体）。</p>
-<h2 id="use-messages-for-updates">通过消息进行更新</h2>
-<p>有时，你放入提示词中的信息可能会过时，例如其中包含了时间信息，或者用户更改了文件。你可能会想更新提示词，但这会导致缓存未命中，最终可能让用户付出相当高的成本。</p>
-<p>可以考虑是否能通过智能体下一轮中的消息传入这些信息。在 Claude Code 中，我们会在下一条用户消息或工具结果中添加一个 &lt;system-reminder> 标签，其中包含供模型使用的更新信息，这有助于保留缓存。</p>
-<h2 id="dont-change-models-mid-session">不要在会话中途切换模型</h2>
-<p>提示缓存是模型各自独有的，这会让提示缓存的计算方式变得相当反直觉。</p>
-<p>例如，如果你与 Opus 的对话已经进行到 100k 个 token，而你想问一个相当容易回答的问题，那么切换到 Haiku 实际上会比让 Opus 回答更贵，因为我们需要为 Haiku 重建提示缓存。</p>
-<p>如果你需要切换模型，最佳方式是使用子代理；沿用上面的例子，你可以部署一个子代理，提示 Opus 针对需要完成的任务，准备一条发给另一个模型的“交接”消息。我们经常在 Claude Code 的 Explore 代理中这样做，这些代理使用 Haiku。</p>
-<h2 id="never-add-or-remove-tools-mid-session">切勿在会话过程中添加或移除工具</h2>
-<p>在会话中途更改工具集，是人们破坏提示缓存最常见的方式之一。这看起来很符合直觉——你只应该向模型提供你认为它当下需要的工具。但由于工具属于缓存前缀的一部分，添加或移除工具都会使整个会话的缓存失效。</p>
-<h3 id="using-plan-mode-to-design-around-the-cache">使用 Plan Mode 设计绕过缓存的方案</h3>
-<p><a href="https://code.claude.com/docs/en/common-workflows" target="_blank" rel="noopener">Plan Mode</a> 是围绕缓存约束设计功能的一个很好的例子。直觉上的做法是：当用户进入 Plan Mode 时，把工具集切换为只包含只读工具，但这会让缓存失效。</p>
-<p>相反，我们始终在请求中保留<em>所有</em>工具，并将 EnterPlanMode 和 ExitPlanMode 本身也作为工具使用。当用户开启 Plan Mode 时，智能体会收到一条系统消息，说明它正处于 Plan Mode，以及相应指令：探索代码库、不要编辑文件，并在计划完成后调用 ExitPlanMode。工具定义始终不会变化。</p>
-<p>这还有一个额外好处：由于 EnterPlanMode 是模型可以自行调用的工具，当它检测到棘手问题时，可以自主进入计划模式，而不会造成任何缓存中断。</p>
-<h3 id="use-tool-search-to-defer-instead-of-remove">使用工具搜索来延后，而不是移除</h3>
-<p>同样的原则也适用于我们的<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool" target="_blank" rel="noopener">工具搜索工具</a>。Claude Code 可能加载了数十个 MCP 工具，在每次请求中都包含所有这些工具成本会很高，但在对话中途移除它们又会破坏缓存。</p>
-<p>我们的解决方案：<code>defer_loading</code>。我们没有移除工具，而是发送轻量级占位桩（只有工具名称和 <code>defer_loading: true</code>），模型可以在需要时通过工具搜索来“发现”相应工具。只有当模型选择某个工具时，才会加载完整的工具 schema。由于相同的占位桩始终以相同顺序出现，缓存前缀因此保持稳定。</p>
-<p>你也可以通过我们的 API 使用<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool" target="_blank" rel="noopener">工具搜索工具</a>来简化此操作。</p>
-<h2 id="compacting-without-breaking-the-cache">在不破坏缓存的情况下压缩上下文</h2>
-<p><img alt="压缩如何与提示缓存协同工作。之前：system 和 tools，再加上多轮对话，上下文窗口几乎已满。一个分叉的压缩调用复用相同的前缀以命中缓存，价格仅为十分之一，附加“总结这段对话”，并返回约 20k 个 token 的摘要。之后：system 和 tools、一个 compact_boundary、对话摘要、重新附加的文件和上下文，以及留给新对话的空间。" src="/media/lessons-from-building-claude-code-prompt-caching-is-everything/75fb66a792d269a2b47976ee5eda71cdd4e8e17aa3fb7ff4049b836113000dfc.png"></p>
-<p><em>当上下文窗口占满时，Claude Code 会派生一个缓存调用来总结对话，然后用该摘要替代原始消息继续执行。</em></p>
-<p><a href="https://platform.claude.com/docs/en/build-with-claude/compaction" target="_blank" rel="noopener">上下文压缩</a>是指上下文窗口耗尽时发生的过程。我们会总结到目前为止的对话，并使用该摘要继续新的会话。</p>
-<p>压缩会与提示缓存产生相互作用，而且这种相互作用很容易被弄错。要压缩一段对话，你必须把完整对话发送给模型，让它写出摘要。最简单的做法是使用一次独立的 API 调用，配上单独的系统提示词（类似“总结这段内容”），并且不附带任何工具；但这恰恰是成本陷阱所在。提示缓存只有在请求前缀与已缓存内容从开头起逐字节一致时才会生效。你的主对话是在某个系统提示词和工具集下缓存的；摘要调用则使用不同的系统提示词且不附带工具，因此两者的前缀从第一个 token 起就分叉，缓存完全无法命中。最终，你要为发送进去的整段对话按完整的未缓存输入费率付费——而对话越长（也就越需要压缩），这一次调用就越昂贵。</p>
-<h3 id="the-solution-cache-safe-forking">解决方案：缓存安全的 fork</h3>
-<p>当我们执行压缩时，会使用与父对话<em>完全相同</em>的系统提示词、用户上下文、系统上下文和工具定义。我们会将父对话的消息前置，然后在末尾把压缩提示词作为一条新的用户消息追加进去。</p>
-<p>从 API 的角度来看，这个请求与父级的上一次请求几乎完全相同——相同的前缀、相同的工具、相同的历史记录——因此会复用缓存的前缀。唯一新增的 token 是压缩提示词本身。</p>
-<p>不过，这也确实意味着我们需要预留一个“压缩缓冲区”，以便上下文窗口中有足够空间容纳压缩后的消息和摘要输出 token。</p>
-<p>压缩很棘手，但幸运的是，你不必自己走一遍这些弯路——基于我们从 Claude Code 中积累的经验，我们已经把<a href="https://platform.claude.com/docs/en/build-with-claude/compaction#prompt-caching" target="_blank" rel="noopener">压缩</a>直接内置到 API 中，因此你可以在自己的应用程序中应用这些模式。</p>
+<p>这样我们就能最大化共享缓存命中的会话数量。</p>
+<p>但这种方式可能出奇地脆弱。我们以前出于各种原因破坏过这个顺序，包括：在静态系统提示词里放一个精确到秒的时间戳、以非确定性的方式打乱工具定义的顺序、以及更新工具的参数（例如 Agent 工具能调用哪些智能体）。</p>
+<h2 id="use-messages-for-updates">用消息传递更新</h2>
+<p>有时你放进提示词的信息会过时，比如时间变了，或用户改了文件。你可能会想更新提示词，但那会导致缓存未命中，最终对用户来说可能相当昂贵。</p>
+<p>考虑一下能否改为在智能体下一轮通过消息传入这些信息。在 Claude Code 里，我们在下一条用户消息或工具结果里加一个 &lt;system-reminder&gt; 标签，把更新后的信息交给模型，这有助于保住缓存。</p>
+<h2 id="dont-change-models-mid-session">不要在会话中途换模型</h2>
+<p>提示词缓存是按模型独立的，这让提示词缓存的账算起来很反直觉。</p>
+<p>例如，如果你和 Opus 的对话已经进行了 10 万词元，想问一个相当容易回答的问题，切到 Haiku 实际上比让 Opus 回答更贵，因为我们需要为 Haiku 重建提示词缓存。</p>
+<p>如果确实需要换模型，最好的办法是用子智能体；接着上面的例子，你可以派一个子智能体，让 Opus 准备一段“交接”消息，交给另一个模型去完成它需要做的任务。我们经常在 Claude Code 的 Explore 智能体（它们用 Haiku）上这么做。</p>
+<h2 id="never-add-or-remove-tools-mid-session">不要在会话中途增删工具</h2>
+<p>在对话中途改动工具集，是人们破坏提示词缓存最常见的方式之一。这看起来很直观——你只该给模型它现在需要的工具。但因为工具是缓存前缀的一部分，增加一个或移除一个工具，都会让整个对话的缓存失效。</p>
+<h3 id="using-plan-mode-to-design-around-the-cache">用计划模式围绕缓存做设计</h3>
+<p><a href="https://code.claude.com/docs/en/common-workflows" target="_blank" rel="noopener">计划模式</a>是围绕缓存约束设计功能的好例子。直观的做法是：用户进入计划模式时，把工具集换成只包含只读工具，但那会破坏缓存。</p>
+<p>相反，我们<em>始终</em>在请求里保留<em>所有</em>工具，并把 EnterPlanMode 和 ExitPlanMode 本身当作工具。当用户打开计划模式时，智能体收到一条系统消息，说明它处于计划模式以及指令是什么：探索代码库、不要编辑文件、计划完成时调用 ExitPlanMode。工具定义从不改变。</p>
+<p>这有个额外好处：因为 EnterPlanMode 是模型可以自己调用的工具，它检测到难题时能自主进入计划模式，而缓存完全不受影响。</p>
+<h3 id="use-tool-search-to-defer-instead-of-remove">用工具搜索来延迟加载，而非移除</h3>
+<p>同样的原则也适用于我们的<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool" target="_blank" rel="noopener">工具搜索工具</a>。Claude Code 可能加载了几十个 MCP 工具，把全部都放进每个请求会很贵，但在对话中途移除它们会破坏缓存。</p>
+<p>我们的解决方案：<code>defer_loading</code>。我们不移除工具，而是发送轻量的存根（只有工具名，带 <code>defer_loading: true</code>），模型需要时可以通过工具搜索“发现”它们。完整的工具 schema 只在模型选中它们时才加载。这让缓存前缀保持稳定，因为同样的存根始终以同样的顺序存在。</p>
+<p>你也可以通过我们的 API 使用<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool" target="_blank" rel="noopener">工具搜索工具</a>来简化这件事。</p>
+<h2 id="compacting-without-breaking-the-cache">压缩上下文但不破坏缓存</h2>
+<p><img alt="上下文压缩如何与提示词缓存配合。之前：系统与工具加上许多轮对话，上下文窗口几乎满了。一个分叉的压缩调用复用相同前缀，以十分之一的价格命中缓存，追加“总结这段对话”，返回约 2 万词元的摘要。之后：系统与工具、一个 compact_boundary、对话摘要、重新附上的文件与上下文，以及留给新对话的空间。" src="/media/lessons-from-building-claude-code-prompt-caching-is-everything/75fb66a792d269a2b47976ee5eda71cdd4e8e17aa3fb7ff4049b836113000dfc.png"></p>
+<p><em>当上下文窗口被填满时，Claude Code 分叉一个带缓存的调用来总结对话，然后以摘要代替原始消息继续执行。</em></p>
+<p><a href="https://platform.claude.com/docs/en/build-with-claude/compaction" target="_blank" rel="noopener">压缩</a>发生在你用完上下文窗口的时候。我们总结到目前为止的对话，并用那份摘要继续一个新会话。</p>
+<p>压缩与提示词缓存的交互很容易搞错。要压缩一段对话，你必须把完整对话发给模型，让它写摘要。最简单的做法是发一个独立的 API 调用，带自己的系统提示词（类似“总结这个”）且不挂工具，但这恰恰是成本陷阱所在。提示词缓存只有在请求前缀从开头起逐字节匹配已缓存内容时才生效。你的主对话是在一个系统提示词和工具集下缓存的；而总结调用用了不同的系统提示词、没有工具，所以前缀从第一个词元就分叉了，缓存完全用不上。你最终要为发出去的整段对话支付全额、未缓存的输入费率——而且对话越长（也就是你越需要压缩），这一次调用就越贵。</p>
+<h3 id="the-solution-cache-safe-forking">解决方案：缓存安全的分叉</h3>
+<p>当我们做压缩时，我们使用与父对话<em>完全相同</em>的系统提示词、用户上下文、系统上下文和工具定义。我们把父对话的消息放在前面，然后在末尾把压缩提示词作为一条新的用户消息追加进去。</p>
+<p>从 API 的角度看，这个请求看起来几乎和父对话上一次请求一样——相同前缀、相同工具、相同历史——所以缓存前缀被复用。唯一的新词元就是压缩提示词本身。</p>
+<p>不过这确实意味着我们需要保留一个“压缩缓冲区”，好让上下文窗口里有足够空间容纳压缩消息和摘要输出的词元。</p>
+<p>压缩很棘手，但幸运的是，你不需要自己亲身踩这些坑——基于我们从 Claude Code 学到的经验，我们把<a href="https://platform.claude.com/docs/en/build-with-claude/compaction#prompt-caching" target="_blank" rel="noopener">压缩</a>直接做进了 API，这样你就能在自己的应用里应用这些模式。</p>
 <h2 id="lessons-learned">经验教训</h2>
-<p>以下是我们在构建智能体时发现的几种有助于优化提示缓存的模式：</p>
+<p>以下是我们在构建智能体时发现的、对优化提示词缓存有用的几个模式：</p>
 <ol>
-<li><strong>提示词缓存是前缀匹配。</strong> 前缀中任何位置的任何改动都会使其后的所有内容失效。整个系统的设计都要围绕这一约束展开。只要把顺序安排好，大部分缓存就会自然生效。</li>
-<li><strong>使用 messages，而不是修改系统提示词。</strong> 你可能会想通过编辑系统提示词来完成诸如进入 plan mode、更改日期等操作，但实际上更好的做法是在对话过程中把这些内容插入 messages。</li>
-<li><strong>不要在对话中途更改 tools 或 models。</strong> 通过 tools 表达状态转换（如 plan mode），而不是更改工具集。采用延迟加载工具的方式，而不是移除 tools。</li>
-<li><strong>像监控正常运行时间一样监控缓存命中率。</strong> 我们会针对缓存中断设置告警，并将其视为事故。<a href="/posts/what-a-task-costs-on-opus-5-5/">缓存未命中率仅仅相差几个百分点</a>，就可能显著影响成本和延迟。</li>
-<li><strong>Fork 操作需要共享父级前缀。</strong> 如果需要执行旁路计算（压缩、摘要、技能执行），请使用完全相同的缓存安全参数，以便命中父级前缀上的缓存。</li>
+<li><strong>提示词缓存是前缀匹配。</strong> 前缀里任何地方的任何改动，都会让它之后的一切失效。围绕这个约束设计你整个系统。顺序对了，大部分缓存就自动生效。</li>
+<li><strong>用消息代替改动系统提示词。</strong> 你可能想编辑系统提示词来做进入计划模式、改日期之类的事，但更好的做法是在对话过程中把这些插入消息里。</li>
+<li><strong>别在对话中途改工具或模型。</strong> 用工具来建模状态转换（如计划模式），而不是改工具集。让工具延迟加载，而不是移除工具。</li>
+<li><strong>像监控正常运行时间一样监控缓存命中率。</strong> 我们对缓存中断告警，并把它们当作事故处理。<a href="/posts/what-a-task-costs-on-opus-5-5/">几个百分点的缓存未命中率</a>就能显著影响成本和延迟。</li>
+<li><strong>分叉操作要共享父级前缀。</strong> 如果你需要跑一个旁路计算（压缩、总结、技能执行），使用完全相同的缓存安全参数，这样你就能命中父级前缀的缓存。</li>
 </ol>
-<p>Claude Code 从一开始就围绕提示缓存构建；为了在构建智能体时获得最佳效果，我们也建议你这样做。</p>
-<p><a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener"><em>立即开始</em></a> <em>使用 Claude Code。</em></p>
+<p>Claude Code 从第一天起就是围绕提示词缓存构建的；构建智能体时想要最佳效果，我们建议你也这么做。</p>
+<p>今天就<a href="https://code.claude.com/docs/en/overview" target="_blank" rel="noopener">开始使用</a> Claude Code 吧。</p>
 <p><em>本文由 Claude Code 团队的技术成员 Thariq Shihipar 撰写。</em></p>
-<p class="backlink"><a href="/">← 返回全部文章</a></p>
+<p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>内容抓取自 <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a>，由 AI 翻译为简体中文，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+<p>本站为简体中文人工重译版，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
 </div></footer>
 </body>
 </html>

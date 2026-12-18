@@ -44,7 +44,7 @@ def split_doc(text):
 
 
 def clean_escapes(text):
-    """还原 Markdown 里为防误解析写的转义（\~ \& \<）；代码块与行内代码保持原样。"""
+    r"""还原 Markdown 里为防误解析写的转义（\~ \& \<）；代码块与行内代码保持原样。"""
     out, fence = [], None
     for line in text.split('\n'):
         if re.match(r'^\s*(```+|~~~+)', line):

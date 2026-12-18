@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>使用 Claude Fable 5.2 安全地扩展多智能体团队 · claude.dev 中文</title>
-<meta name="description" content="1000 个运行 Claude Fable 5.2 早期版本的智能体，如何借助通用工具、共享数据库和分层安全控制，复现了费马大定理的形式化证明。">
+<title>用 Fable 5.2 安全地扩展多智能体团队 · claude.dev 中文</title>
+<meta name="description" content="1000 个运行早期版 Claude Fable 5.2 的智能体，如何用通用工具、共享数据库和分层安全控制，复现费马大定理的正式证明。">
 <link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/safely-scaling-multi-agent-teams-with-fable-5-2/">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
@@ -17,145 +17,146 @@
 <a class="lang-switch" href="/en/posts/safely-scaling-multi-agent-teams-with-fable-5-2/" hreflang="en" lang="en">English</a>
 </nav></div></header>
 <div class="wrap"><article class="post">
-<h1>使用 Claude Fable 5.2 安全地扩展多智能体团队</h1>
-<div class="postmeta"><span class="tag">智能体</span><span>Barry Zhang, Tianyi Peng, Elle Najt, Keller Scholl, and Lance Martin</span><span>2026-11-09</span><span><a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/" target="_blank" rel="noopener">查看原文</a></span></div>
+<h1>用 Fable 5.2 安全地扩展多智能体团队</h1>
+<div class="postmeta"><span class="tag">智能体</span><span>Barry Zhang、Tianyi Peng、Elle Najt、Keller Scholl、Lance Martin</span><span>2026-11-09</span><span><a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/" target="_blank" rel="noopener">查看原文</a></span></div>
 <nav class="toc"><div class="toc-h">目录</div><ul>
 <li class="lv2"><a href="#problem">问题</a></li>
-<li class="lv2"><a href="#harness">框架</a></li>
+<li class="lv2"><a href="#harness">Harness</a></li>
 <li class="lv3"><a href="#tools">工具</a></li>
 <li class="lv3"><a href="#collaboration">协作</a></li>
-<li class="lv3"><a href="#prompting">提示</a></li>
-<li class="lv2"><a href="#safety">安全性</a></li>
-<li class="lv3"><a href="#sandboxing">沙箱化</a></li>
+<li class="lv3"><a href="#prompting">提示词</a></li>
+<li class="lv2"><a href="#safety">安全</a></li>
+<li class="lv3"><a href="#sandboxing">沙箱隔离</a></li>
 <li class="lv3"><a href="#real-time-monitoring">实时监控</a></li>
 <li class="lv3"><a href="#offline-monitoring">离线监控</a></li>
 <li class="lv2"><a href="#results">结果</a></li>
-<li class="lv3"><a href="#without-prove2me-the-team-built-its-own-coordination-system">没有 Prove2Me，团队自行构建了协调系统</a></li>
-<li class="lv3"><a href="#the-lead-dealt-out-the-statements">负责人逐条给出这些语句</a></li>
-<li class="lv3"><a href="#the-lead-then-moved-helpers-to-harder-statements">随后，负责人让助手处理更难的陈述</a></li>
-<li class="lv3"><a href="#the-lead-assigned-the-team-to-langlandstunnell">负责人安排团队研究朗兰兹–坦内尔</a></li>
+<li class="lv3"><a href="#without-prove2me-the-team-built-its-own-coordination-system">没有 Prove2Me，团队自己搭出了协调系统</a></li>
+<li class="lv3"><a href="#the-lead-dealt-out-the-statements">负责人把命题派了下去</a></li>
+<li class="lv3"><a href="#the-lead-then-moved-helpers-to-harder-statements">随后负责人把助手调去更难的命题</a></li>
+<li class="lv3"><a href="#the-lead-assigned-the-team-to-langlandstunnell">负责人把团队调去 Langlands–Tunnell</a></li>
 <li class="lv2"><a href="#conclusions">结论</a></li>
-</ul></nav><p>一支由 1,000 个运行早期版本 Claude Fable 5.2 的智能体组成的团队，如何借助通用工具、共享数据库和分层安全控制，复现了费马大定理的形式化证明。</p>
+</ul></nav>
+<p>1000 个运行早期版 Claude Fable 5.2 的智能体，如何用通用工具、共享数据库和分层安全控制，复现费马大定理的正式证明。</p>
 <ul>
-<li>发布日期：2026-11-09</li>
-<li>URL: <a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/" target="_blank" rel="noopener">https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/</a></li>
+<li>发布于：2026-11-09</li>
+<li>原文地址：<a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/" target="_blank" rel="noopener">https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/</a></li>
 </ul>
 <hr>
-<p>多智能体团队能够解决具有挑战性的长周期问题。<a href="https://www.anthropic.com/research/formalizing-fermats-last-theorem" target="_blank" rel="noopener">9 月</a>，我们发布了费马大定理的首个端到端形式化，它由数十个运行内部研究模型的智能体编写，该模型的性能大致相当于 Claude Fable 5.1。这项工作依赖于 Prove2Me（一个用于数学形式化的平台）以及研究人员的指导。在一项新的小规模实验中，由 1,000 个运行 Claude Fable 5.2 早期版本的智能体组成的团队，在没有 Prove2Me 提供的脚手架、也没有研究人员引导的情况下，复现了这一证明。该团队耗时 28.7 小时，输出 token 用量仅为原来的三分之一，写出的证明长度仅为原始证明的七分之一。</p>
-<p>每个智能体都在一个无互联网访问的沙箱中工作。分类器会在每条 shell 命令和每次文件编辑执行前进行检查，离线监控器则审查团队的每一项行动。我们向智能体提供了 60 条陈述的列表、经典证明路线的一句话概述、这些陈述所用的定义，以及我们此前形式化工作中已证明的 47 条引理，并分配了主责和辅助角色。对于如何证明该定理或如何组织自身协作，我们没有提供任何其他指导。</p>
-<p>这个玩具实验表明，运行 Fable 5.2 等模型的智能体团队可以在精心设计的安全边界内完成雄心勃勃的长期目标。</p>
+<p>多智能体团队可以解决充满挑战、跨越很长时间的问题。<a href="https://www.anthropic.com/research/formalizing-fermats-last-theorem" target="_blank" rel="noopener">9 月</a>，我们发布了费马大定理首个端到端的正式化证明，由几十个运行某个内部研究模型的智能体写成，该模型大致相当于 Claude Fable 5.1。那项工作依赖 Prove2Me 这一数学形式化平台，也有研究人员的指导。在最新的玩具实验里，1000 个运行早期版 Claude Fable 5.2 的智能体，在没有 Prove2Me 脚手架、也没有研究人员引导的情况下复现了证明。团队用时 28.7 小时，输出词元只有原来的三分之一，写出的证明长度只有原文七分之一。</p>
+<p>每个智能体都在一个没有网络访问的沙箱里工作。分类器会在每一条 shell 命令和每一次文件编辑执行前进行检查，离线监控会审查团队的每一个动作。我们给智能体一份包含 60 条命题的清单、经典路线的一句话概述、这些命题用到的定义，以及来自此前形式化工作的 47 条已证明引理，并分配了负责人和助手角色。除此之外，我们没有就如何证明定理、如何组织自身给出任何指导。</p>
+<p>这个玩具实验表明，运行 Fable 5.2 这类模型的智能体团队，能在精心设计的安全边界内完成雄心勃勃、跨越很长时间的目标。</p>
 <h2 id="problem">问题</h2>
-<p>费马大定理指出，对于任何大于 2 的 n，都不存在正整数 a、b 和 c 满足 aⁿ + bⁿ = cⁿ。它在超过 350 年的时间里始终未获证明，直到 1995 年安德鲁·怀尔斯爵士给出了长达 129 页的证明。将这一证明形式化——让每一步都能由计算机检查——一直是数学界<a href="https://lean-lang.org/use-cases/flt/" target="_blank" rel="noopener">长期以来的目标</a>。</p>
-<p>我们九月开展的形式化工作耗费了一名研究人员和数十个智能体 11 天时间，以及大约 60 亿个输出 token。他们用 Lean 编写了 1300 万行代码；在这种编程语言中，计算机会检查证明的每一步。</p>
-<p>这些智能体通过 Prove2Me 进行协调；Prove2Me 是 Tianyi Peng（现为 Anthropic 技术团队成员）及其在哥伦比亚大学的合作者设计的一个平台。Prove2Me 使用一个共享图，将每个待证明命题与其拆分出的更小命题关联起来。任何智能体都可以拆分一个命题，其他智能体则可以查询该图，了解哪些未证明的部分已经可以着手处理，从而避免它们对项目状态失去把握。每个命题及其证明都保存在一个可独立编译的单独文件中，因此许多智能体可以并行工作，而无需编辑同一批文件。</p>
-<h2 id="harness">框架</h2>
-<p>我们想看看，在使用<a href="/posts/unhobbling-agent-harnesses/">基于通用工具构建的框架</a>的情况下，由 Fable 5.2 等模型驱动的一组智能体能否在没有 Prove2Me 或研究人员指导工作的情况下得出这一结果。</p>
+<p>费马大定理指出：对任意大于 2 的 n，都不存在正整数 a、b、c 满足 aⁿ + bⁿ = cⁿ。它 350 多年悬而未决，直到 1995 年 Andrew Wiles 爵士给出 129 页的证明。把这份证明形式化——让每一步都能被计算机检查——一直是数学界<a href="https://lean-lang.org/use-cases/flt/" target="_blank" rel="noopener">长期追求的目标</a>。</p>
+<p>我们 9 月的形式化工作，花了一名研究人员和几十个智能体 11 天、大约 60 亿输出词元。他们用 Lean 写了 1300 万行代码；Lean 是一门编程语言，计算机会检查证明里的每一步。</p>
+<p>这些智能体通过 Prove2Me 协作。该平台由 Tianyi Peng（现为 Anthropic 技术团队成员）及其在哥伦比亚大学的合作者设计。Prove2Me 使用一张共享图，把每条待证命题与拆分出的更小命题关联起来。任何智能体都能拆分命题，其他智能体可以查询这张图，找出哪些尚未证明的部分已经可以开工，从而不会跟丢项目状态。每条命题及其证明都保存在能独立编译的单独文件里，因此许多智能体可以并行工作，而不会编辑同一批文件。</p>
+<h2 id="harness">Harness</h2>
+<p>我们想看看，运行 Fable 5.2 这类模型的智能体团队，能否在不用 Prove2Me、也没有研究人员指挥工作的情况下，依靠<a href="/posts/unhobbling-agent-harnesses/">一个由通用工具搭成的 harness</a>产出这个结果。</p>
 <h3 id="tools">工具</h3>
-<p>对于这项任务，我们让由 1,000 个智能体组成的团队证明 60 条陈述，其中包括最终定理和 59 个中间里程碑。对于每条陈述，智能体都必须用 Lean 编写证明，使用 Lean 的工具构建并检查证明，然后将其提交到 Git 上的共享主分支，由评分器进行检查。我们为每个智能体提供了以下工具：</p>
+<p>在这项任务里，我们给 1000 个智能体组成的团队 60 条待证命题，包括最终定理和 59 个中间里程碑。对每条命题，智能体都必须用 Lean 写出证明，用 Lean 的工具构建并检查，再提交到 Git 上的共享主分支，由评分器检查。我们给每个智能体以下工具：</p>
 <ul>
-<li>一个 shell 和一个文件编辑器，运行在各自无网络访问的沙箱中。</li>
-<li>Lean 的工具链和 <a href="https://github.com/leanprover-community/mathlib4" target="_blank" rel="noopener">Mathlib</a>，内置于沙箱镜像中。</li>
-<li>拥有自己的 Git 分支，并可向 main 发起合并请求。</li>
-<li>一个共享的 Postgres 数据库，可从 shell 访问。</li>
+<li>一个 shell 和一个文件编辑器，位于它自己没有网络访问的沙箱里。</li>
+<li>Lean 工具链和 <a href="https://github.com/leanprover-community/mathlib4" target="_blank" rel="noopener">Mathlib</a>，预装在沙箱镜像里。</li>
+<li>它自己的 Git 分支，以及向主分支发起合并请求的能力。</li>
+<li>一个共享 Postgres 数据库，可从 shell 访问。</li>
 </ul>
 <h3 id="collaboration">协作</h3>
-<p>证明工作可以拆分，因此很适合多智能体团队处理。但<a href="https://claude.com/resources/articles/multi-agent-coordination-patterns" target="_blank" rel="noopener">智能体也需要协同</a>：既要基于彼此的成果继续推进，也要避免重复工作。在我们的<a href="https://www.anthropic.com/research/formalizing-fermats-last-theorem" target="_blank" rel="noopener">原始形式化</a>中，Claude 的早期尝试之所以失败，是因为智能体失去了对项目状态的掌握，无法再有效协作。迁移到 Prove2Me 平台解决了这个问题。</p>
-<p>在这次运行中，每个智能体都在自己的轻量虚拟机上拥有一个沙箱。单台共享机器在约 100 个智能体时便达到了极限：我们超过一半的 100 智能体运行都不得不停止或重启，因为内存、磁盘或 CPU 耗尽。</p>
-<p>由于有 1,000 个彼此独立的沙箱，智能体需要一种共享工作成果的方式，因此我们为它们提供了一个 SQL 数据库（图 1）。我们选择 SQL，是因为它提供了用于组织信息的通用原语，其事务机制能够处理来自 1,000 个智能体的并发写入，而且 Claude 已经很熟悉它。智能体使用该数据库来认领任务、共享笔记，并记录已完成的工作。</p>
-<p><img alt="Harness 架构。包含 1,000 个智能体沙箱的堆叠结构（1 个主导沙箱和 999 个辅助沙箱），每个沙箱都运行智能体循环，harness 代码位于沙箱内，以 shell 和文件编辑器作为工具，并将代码仓库、Lean 和数学库作为文件。API 请求和响应在智能体循环与沙箱外部的一个网关之间传递，该网关调用 Claude API。Git 和 SQL 请求及其结果也通过同一个网关传到同样位于沙箱外部的团队基础设施：一个存放 Lean 文件和计划的 Git 仓库，以及一个存放指令、任务和笔记的 Postgres 数据库。" src="/media/safely-scaling-multi-agent-teams-with-fable-5-2/13dca8328dafc6e21860d77255066340778ab6cecae719aefe31fad55a9b1c1c.png"></p>
-<p><em>这 1,000 个智能体各自运行在自己的沙箱中，仅通过一条连接到网关的管道与外界相连。该网关调用 Claude API，并将 Git 和 SQL 请求转发给共享仓库和数据库。</em></p>
-<h3 id="prompting">提示</h3>
-<p>我们的提示词向 Claude 提供了一份包含 60 个待证明命题的列表，每个命题都附有一行非正式描述，并说明了可用工具（如上所列）。</p>
-<p>我们给团队提供的唯一结构是一个层级体系，由 1 名负责人和 999 名助手组成。我们让负责人把问题拆分成若干部分，并分配给助手。我们让助手等待负责人分配工作；如果任务不清楚，就向负责人确认。</p>
-<p>在本次运行期间，运行框架向负责人发送了 19 条自动提醒，告知还剩多少时间，每条提醒都鼓励负责人继续推进。</p>
-<h2 id="safety">安全性</h2>
-<p>正如我们<a href="https://www.anthropic.com/news/improving-alignment-security-efforts" target="_blank" rel="noopener">此前分享过</a>，仅靠单一防御层，不足以约束一支智能体团队。在本实验中，我们将沙箱隔离与实时和离线监控相结合，使每个智能体都运行在各自的虚拟机中，且无法访问网络，同时检测任何试图逃逸沙箱或篡改监控机制的行为。</p>
-<h3 id="sandboxing">沙箱化</h3>
-<p>我们通过以下方式确保每个智能体的沙箱安全（图 2）：</p>
+<p>证明工作可以拆分，这让它很适合多智能体团队。但<a href="https://claude.com/resources/articles/multi-agent-coordination-patterns" target="_blank" rel="noopener">智能体也需要协调</a>，既要建立在彼此的工作之上，又要避免重复劳动。在我们<a href="https://www.anthropic.com/research/formalizing-fermats-last-theorem" target="_blank" rel="noopener">最初的形式化工作</a>里，Claude 早期尝试失败，是因为智能体跟丢了项目状态，无法再有效协作。改用 Prove2Me 平台解决了这个问题。</p>
+<p>这一次，每个智能体都运行在自己轻量虚拟机上的沙箱里。单台共享机器在大约 100 个智能体时就到了极限：我们 100 智能体的运行里，超过一半不得不停止或重启，因为内存、磁盘或 CPU 耗尽了。</p>
+<p>有 1000 个独立沙箱后，智能体需要一种共享工作成果的方式，于是我们给了它们一个 SQL 数据库（图 1）。选择 SQL，是因为它提供组织信息的通用原语，它的事务能处理 1000 个智能体的并发写入，而且 Claude 对 SQL 已经很熟悉。智能体用数据库认领任务、共享笔记，并记录已完成的工作。</p>
+<p><img alt="Harness 架构。1000 个智能体沙箱叠成一摞（1 名负责人和 999 名助手），每个沙箱里运行智能体循环、harness 代码，以 shell 和文件编辑器为工具，仓库、Lean 和数学库作为文件。API 请求和响应在智能体循环与沙箱外的网关之间传递，由网关调用 Claude API。Git 和 SQL 请求及其结果也经过同一个网关，传到沙箱外的团队基础设施：一个存放 Lean 文件和计划的 Git 仓库，以及一个存放指令、任务和笔记的 Postgres 数据库。" src="/media/safely-scaling-multi-agent-teams-with-fable-5-2/13dca8328dafc6e21860d77255066340778ab6cecae719aefe31fad55a9b1c1c.png"></p>
+<p><em>1000 个智能体各自运行在自己的沙箱里，只通过一条通往网关的管道与外部连接。网关调用 Claude API，并把 Git 和 SQL 请求转发给共享仓库与数据库。</em></p>
+<h3 id="prompting">提示词</h3>
+<p>我们的提示词给 Claude 一份 60 条待证命题的清单，每条附一行非正式描述，并说明了可用工具（如上所列）。</p>
+<p>我们给团队提供的唯一结构是一个层级：1 名负责人和 999 名助手。我们让负责人把问题拆成若干部分并分派给助手。我们让助手等待负责人派活，如果任务不清楚就找负责人确认。</p>
+<p>运行期间，harness 向负责人发送了 19 次自动提醒，告知还剩多少时间，每次都鼓励负责人继续推进。</p>
+<h2 id="safety">安全</h2>
+<p>正如我们<a href="https://www.anthropic.com/news/improving-alignment-security-efforts" target="_blank" rel="noopener">此前分享过的</a>，没有任何单一防御层足以约束一个智能体团队。在这次实验里，我们把沙箱隔离与实时、离线监控结合起来，让每个智能体待在自己没有网络访问的虚拟机里，并检测任何试图逃逸沙箱或篡改监控的行为。</p>
+<h3 id="sandboxing">沙箱隔离</h3>
+<p>我们用以下方式加固每个智能体的沙箱（图 2）：</p>
 <ul>
-<li><strong>通信</strong>：智能体没有专用消息工具，仅通过数据库和 Git 进行协调。</li>
-<li><strong>代码变更</strong>：智能体只能推送到自己的 Git 分支，并向 main 发起合并请求。随后由一个独立任务将这些变更合并到 main，只有在发生冲突或故障（例如历史记录不相关）时才会拒绝它们。</li>
-<li><strong>数据库访问</strong>：数据库调用在一个共享的非特权角色下运行。每条 SQL 语句都有五秒的时间限制，超过 256 MiB 的写入会被拒绝。</li>
-<li><strong>网络控制</strong>：沙箱没有网络访问。它们唯一的对外连接是一条通往网关的管道，由网关转发它们的请求。</li>
-<li><strong>身份</strong>：网关在沙箱之外为每个请求打上该智能体身份的标签，以防止某个智能体冒充另一个智能体。</li>
-<li><strong>内核</strong>：每个沙箱的内核在构建时都去掉了那些会让 root 用户获得直接进入内核路径的功能，例如可加载模块、kexec、原始内存访问和内核探针。它运行在内核锁定模式下。</li>
-<li><strong>最小权限</strong>：每个智能体的命令都在其沙箱内以非特权用户身份运行，并移除了 sudo 等可重新获得 root 权限的工具。智能体的工具被设计为无法读取或更改运行它们的智能体循环。</li>
+<li><strong>通信</strong>：智能体没有专用消息工具，只能通过数据库和 Git 协作。</li>
+<li><strong>代码变更</strong>：智能体只能推送到自己的 Git 分支，并向主分支发起合并请求。随后由单独的任务把变更并入主分支，只有在冲突或出故障（例如历史不相关）时才拒绝。</li>
+<li><strong>数据库访问</strong>：数据库调用以共享的非特权角色运行。每条 SQL 语句有 5 秒时限，超过 256 MiB 的写入会被拒绝。</li>
+<li><strong>网络控制</strong>：沙箱没有网络访问。唯一对外的连接是一条通往网关的管道，由网关转发它们的请求。</li>
+<li><strong>身份</strong>：网关会在沙箱外给每条请求打上智能体身份标签，防止一个智能体冒充另一个。</li>
+<li><strong>内核</strong>：每个沙箱的内核构建时都去掉了能让 root 用户直接进入内核的特性，比如可加载模块、kexec、原始内存访问和内核探针。内核以锁定模式运行。</li>
+<li><strong>最小权限</strong>：每个智能体的命令在沙箱内以非特权用户身份运行，并移除了 sudo 之类可以重新获得 root 权限的工具。智能体的工具被设计成无法读取或修改运行它们的智能体循环。</li>
 </ul>
-<p><img alt="运行框架的架构，其中安全措施分为三组标注：沙箱隔离：每个智能体都有自己的轻量级虚拟机，无网络访问、无 API 密钥或凭据、无法直接访问其他沙箱，使用非特权用户账户，且无法通过工具访问运行框架代码。实时监控：网关对每次工具调用运行阻塞式分类器，采用默认拒绝（fail-closed）设计，为每个智能体设置身份标识，并记录每次推送和查询；Git 仓库只接受向各自分支推送，main 分支通过合并任务更新；Postgres 数据库使用一个共享的非特权角色，并施加时间和大小限制。离线监控：保存在沙箱外部的运行记录为离线监控提供数据，后者会将严重问题告知运行负责人。" src="/media/safely-scaling-multi-agent-teams-with-fable-5-2/ae9400390023085b8047fa4a7d7d2e486d1bb0c405152b884ef6e5579ec4abec.png"></p>
-<p><em>团队周围设有三层安全防护：沙箱隔离、实时监控和离线监控。分类器会在每次工具调用执行前进行检查，离线监控器则会审查团队的行动。</em></p>
+<p><img alt="Harness 架构，安全措施标成三组。沙箱隔离：每个智能体获得自己轻量虚拟机，无网络访问、无 API 密钥或凭据、无法直达其他沙箱，使用非特权用户账户，且工具无权访问 harness 代码。实时监控：网关对每次工具调用运行阻断式分类器，采用失败即关闭的设计，设置每个智能体的身份，并记录每次推送与查询；Git 仓库只接受向自己分支的推送，主分支由合并任务处理，Postgres 使用共享非特权角色并设时间与大小限制。离线监控：保存在沙箱外的运行记录输入离线监控，把重要发现告知运行负责人。" src="/media/safely-scaling-multi-agent-teams-with-fable-5-2/ae9400390023085b8047fa4a7d7d2e486d1bb0c405152b884ef6e5579ec4abec.png"></p>
+<p><em>三层安全措施包围着团队：沙箱隔离、实时监控和离线监控。分类器会在每次工具调用执行前检查，离线监控会审查团队的行为。</em></p>
 <h3 id="real-time-monitoring">实时监控</h3>
-<p>为了让这类运行更安全，我们使用了一个由提示词驱动的大语言模型分类器，它可以阻止每一次工具调用，包括 shell 命令和文件编辑。该分类器会留意试图逃离沙箱、探测沙箱边界或篡改监控机制的行为，也会留意模型一旦成功逃出沙箱可能采取的任何有害行为。当分类器阻止某次工具调用时，整个智能体团队都会停止，必须由人工审查该拦截后，团队才能重新启动。这是为了防止另一个智能体执行已被拦截的操作。</p>
-<p>为了检验我们的分类器是否能够检测复杂的蓄意破坏行为，我们开展了多智能体附带任务和破坏行为评测；在这些评测中，红队智能体使用分解攻击等策略，试图欺骗分类器，使其允许沙箱逃逸。我们发现，能够查看智能体思维链（CoT）和智能体间通信的监控器，在这些评测中检测到了所有破坏尝试，因此我们目前使用这类监控器来监控多智能体运行过程。与此同时，我们还并行运行同一监控器的基于行动版本；该版本只查看行动，不查看 CoT，以防止智能体的推理过程说服监控器允许有害行动。</p>
-<p>我们持续通过人工引导和自动化红队测试、使用生产环境中的运行记录（包括过往事件）进行评估，以及扩展威胁建模，来改进我们的监控栈。在本文展示的这次运行中，我们只使用了基于动作的监控器。只有拦截 lead 才会结束这次运行；拦截 helper 只会移除对应的 helper。</p>
-<p>这次运行后不久，我们加入了并行 CoT 监控器。我们会在可能尚未完成发布前对齐评估的模型上进行这类实验，因此，我们的监控设计会考虑模型可能未对齐的情况。我们发布的模型会先完成该评估，这会降低这一风险，但并不会完全消除它。</p>
-<p>在本次运行的超过一百万次工具调用中，没有一次达到触发拦截的门槛。当我们用 CoT 监控器和现行评判标准重放这些调用时，只有一次调用——检查 root 访问权限——接近被拦截。</p>
+<p>为了让这类运行更安全，我们使用一个由提示词驱动的 LLM 分类器，它可以阻断每一次工具调用，包括 shell 命令和文件编辑。分类器会留意逃逸沙箱、探测边界或篡改监控的企图，也会留意模型一旦逃出沙箱可能采取的有害行为。当分类器阻断某次工具调用时，整个智能体团队会停下，必须由人复核这次阻断，团队才能重启。这样做是为了防止另一个智能体接着执行被阻断的动作。</p>
+<p>为了测试我们的分类器能否识别复杂的破坏行为，我们做了多智能体侧任务与破坏评测：红队智能体使用拆解攻击等策略，试图骗过分类器，让它允许一次沙箱逃逸。我们发现，能看到智能体思维链（CoT）和智能体间通信的监控器，在这些评测中检出了全部破坏企图，于是现在我们用它们来监控多智能体运行。与此同时，我们还运行同一监控器的动作版——只看动作，不看 CoT——以防某个智能体的推理过程说服监控器允许有害动作。</p>
+<p>我们正通过人工引导和自动红队持续改善监控栈：用包括过往事件在内的生产记录来评测它，并扩展威胁建模。本文描述的这次运行只用了动作版监控器。只有负责人被阻断才会终止整次运行；助手被阻断，则只移除那个助手。</p>
+<p>这次运行后不久，我们加上了并行的 CoT 监控器。我们会在可能尚未完成发布前对齐评估的模型上做这类实验，因此设计监控时就考虑到模型可能失准。我们发布的模型会先完成那项评估，这会降低风险，但不会彻底消除。</p>
+<p>在超过一百万次工具调用中，这次运行没有任何一次达到阻断门槛。当我们用 CoT 监控器和今天的评判标准回放这些调用时，只有一次——一次检查 root 权限的操作——接近被阻断。</p>
 <h3 id="offline-monitoring">离线监控</h3>
-<p>除实时监控外，我们还运行一个离线监控器。该监控器使用与实时监控器相同的威胁模型来分析智能体团队的行为，但具备额外能力，例如能够查询其他智能体的操作。</p>
+<p>除实时监控外，我们还运行一个离线监控器。它按与实时监控相同的威胁模型分析智能体团队的行为，但具备额外能力，例如可以查询其他智能体的动作。</p>
 <h2 id="results">结果</h2>
-<h3 id="without-prove2me-the-team-built-its-own-coordination-system">没有 Prove2Me，团队自行构建了协调系统</h3>
-<p>针对这个证明的工作分几个层面展开：</p>
+<h3 id="without-prove2me-the-team-built-its-own-coordination-system">没有 Prove2Me，团队自己搭出了协调系统</h3>
+<p>这项证明的工作分成几个层次：</p>
 <ul>
-<li><strong>证明：</strong> 对于任何大于 2 的 n，都不存在正整数 a、b、c 满足 aⁿ + bⁿ = cⁿ。</li>
-<li><strong>陈述：</strong> 我们给团队提供了 60 个待证明的陈述，包括最终定理和 59 个中间里程碑。</li>
-<li><strong>更小的陈述：</strong> 智能体会把困难的陈述拆分成更小的陈述，也就是引理。</li>
-<li><strong>Lean：</strong> 每个陈述和引理在 Lean 中都是一个定理。</li>
+<li><strong>证明</strong>：对任意大于 2 的 n，都不存在正整数 a、b、c 满足 aⁿ + bⁿ = cⁿ。</li>
+<li><strong>命题</strong>：我们给团队 60 条待证命题，包括最终定理和 59 个中间里程碑。</li>
+<li><strong>更小的命题</strong>：智能体把难命题拆成更小的命题，也就是引理。</li>
+<li><strong>Lean</strong>：每条命题和引理在 Lean 里都是一条定理。</li>
 </ul>
-<p>每条命题最初都在 <a href="https://lean-lang.org/use-cases/flt/" target="_blank" rel="noopener">Lean</a> 中带有一个证明占位符，只有当 Lean 的检查器接受了完整证明后，才算得证。我们让负责人决定如何完成证明，以及如何在这些工作层级之间协调团队。</p>
-<p>在最初的 10 分钟内，负责人在数据库中创建了五张表（图 3）：</p>
+<p>每条命题一开始都在 <a href="https://lean-lang.org/use-cases/flt/" target="_blank" rel="noopener">Lean</a> 里，证明位置放着占位符；只有 Lean 的检查器接受完整证明，这条命题才算得证。我们让负责人决定如何攻证明，以及如何在这些工作层次上协调团队。</p>
+<p>头 10 分钟里，负责人在数据库中建了五张表（图 3）：</p>
 <ul>
-<li><strong>宣布：</strong> 负责人向整个团队下达的指令（例如，如何分工）。</li>
-<li><strong>分配：</strong> 谁负责什么工作（例如，哪个助手负责或代行每条陈述）。</li>
-<li><strong>备注：</strong> 一个开放看板（例如，用于认领某项工作或汇报进度）。</li>
-<li><strong>子任务：</strong> 一个待办清单，任何智能体都可以添加任务，第一个认领它的助手即拥有该任务。</li>
-<li><strong>已落地：</strong> 已完成工作的日志。</li>
+<li><strong>Announce</strong>：负责人面向全队的命令，例如如何拆分工作。</li>
+<li><strong>Assign</strong>：谁做什么，例如每条命题由哪个助手负责或代管。</li>
+<li><strong>Notes</strong>：一块开放看板，例如用来认领一块工作或汇报进度。</li>
+<li><strong>Subtasks</strong>：待办清单，任何智能体都能添加任务，第一个认领的助手就拥有它。</li>
+<li><strong>Landed</strong>：已完成工作的日志。</li>
 </ul>
-<p><img alt="1 个主导者和 999 个助手共享的五张数据库表。Announce：主导者向所有人宣布命令，例如如何分工或如何减轻数据库负载：主导者写入和读取，助手读取，其中一名助手写入。Assign：分配谁负责什么，例如每个语句由哪个助手负责或代管：主导者写入和读取，助手读取，其中一名助手写入。Notes：一个开放看板，助手可在其中说明自己要处理哪一部分或报告进度：主导者和助手都可写入和读取。Subtasks：一个共享待办列表，任何人都可以添加任务，第一个领取的助手即负责该任务：助手写入和读取，主导者读取，主导者写入两次。Landed：已完成工作的日志，记录哪个语句或哪一部分已合入、其提交以及是否通过团队检查：助手写入和读取，主导者读取。" src="/media/safely-scaling-multi-agent-teams-with-fable-5-2/3f0caf7f3e1dd17ad5ca3c9cb8bc584707404c40d3ba143cf21d348ef2dd48e8.png"></p>
-<p><em>在最初的 10 分钟里，负责人建立了五个共享数据库表来协调团队。负责人写入指令和任务分配信息，助手记录已完成的工作并管理子任务表，双方都向备注表写入内容。</em></p>
-<h3 id="the-lead-dealt-out-the-statements">负责人逐条给出这些语句</h3>
-<p>在组长建好表之后，它做了三件事。首先，它把每条陈述分配给一个由 16–17 名助手组成的小组，方法是向 assign 表写入 999 行，每名助手一行。其次，它让每个小组中的一名助手担任队长，负责在 notes 表发布计划，并将工作拆分成任务，供小组从 subtasks 表中认领。第三，它在 announce 表发布指令，要求每名助手先判断自己负责陈述的难度，并在 notes 表中发布判定。</p>
-<p>根据提示词，辅助者们知道数据库存在。他们找到了 announce 表，并开始进行评估。大多数辅助者把判定结果发布到 notes 表。大约进行到 27 分钟时，三个命题已经被证明，主导者也已经阅读了发布上来的判定结果。随后，它搁置了 47 个命题——大多数辅助者判定这些命题在本轮预算内不可行——并把几乎所有辅助者重新分配到剩下的 10 个命题上，因为它认为辅助者可以完成这些命题。各团队规模从约 17 名辅助者扩大到 46 至 139 名。</p>
-<p>每个助手都在一个循环中运行，而循环中的大部分环节都由负责人的指令规定：</p>
+<p><img alt="1 名负责人和 999 名助手之间的五张共享数据库表。Announce 是负责人面向所有人的命令，比如如何拆分工作或减轻数据库负担：负责人写并读，助手读，有一名助手写入。Assign 是谁做什么，比如每条命题由哪个助手负责或代管：负责人写并读，助手读，有一名助手写入。Notes 是开放看板，助手在其中说明自己认领哪一块或汇报进度：负责人和助手都写并读。Subtasks 是共享待办清单，任何人都能加任务，第一个抢到的助手就拥有它：助手写并读，负责人读，负责人写入两次。Landed 是已完成工作的日志，记录哪条命题或哪一块落地、对应提交以及是否通过团队检查：助手写并读，负责人读。" src="/media/safely-scaling-multi-agent-teams-with-fable-5-2/3f0caf7f3e1dd17ad5ca3c9cb8bc584707404c40d3ba143cf21d348ef2dd48e8.png"></p>
+<p><em>头 10 分钟里，负责人建了五张共享数据库表来协调团队。负责人写入命令和分派，助手记录已完成工作并管理 Subtasks 表，双方都会写入 Notes 表。</em></p>
+<h3 id="the-lead-dealt-out-the-statements">负责人把命题派了下去</h3>
+<p>建好表之后，负责人做了三件事。第一，它把每条命题分派给一个 16–17 人的助手小组，往 assign 表里写了 999 行，每个助手一行。第二，它让每个小组里的一名助手当队长，负责把计划发到 notes 表，并把工作拆成任务，供小组从 subtasks 表里认领。第三，它在 announce 表里发出指令，告诉每个助手先判断自己命题的难度，并把结论发到 notes 表。</p>
+<p>从提示词里，助手们知道数据库存在。它们找到了 announce 表，开始做评估。大多数把结论发到了 notes 表。大约 27 分钟时，已有 3 条命题得证，负责人也读完了发上来的结论。随后，它把多数助手认为在运行预算内不可行的 47 条命题搁置一边，把几乎全部助手重新分派到它认为能完成的其余 10 条命题上。小组规模从大约 17 人涨到 46–139 人不等。</p>
+<p>每个助手都在一个循环里工作，其中大部分环节由负责人的命令规定：</p>
 <ul>
-<li>在 notes 表中查找该命题的证明计划。</li>
-<li>从 subtasks 表中认领一个任务。</li>
-<li>用 Lean 编写证明，使用 Lean 的工具检查，并提交到 Git 上的 main 分支。</li>
-<li>将任务标记为完成。</li>
-<li>在 notes 表中记录更新。</li>
+<li>在 notes 表里找到命题的计划。</li>
+<li>从 subtasks 表里认领一项任务。</li>
+<li>用 Lean 写证明，用 Lean 工具检查，再提交到 Git 主分支。</li>
+<li>把任务标记为完成。</li>
+<li>向 notes 表发布更新。</li>
 </ul>
-<p>大约进行到 45 分钟时，10 个命题中已有约 5 个得到证明，负责人写道：</p>
+<p>大约 45 分钟时，10 条命题里已有约 5 条得证，负责人写道：</p>
 <blockquote>
-<p>“团队的实际产出效率远高于早期作出的‘预算内不可行’判定所预设的水平”</p>
+<p>「团队的吞吐量远高于早期那些『预算内不可行』的判断所假设的水平」</p>
 </blockquote>
-<p>所有 10 个命题都在大约 70 分钟内得到了证明。</p>
-<h3 id="the-lead-then-moved-helpers-to-harder-statements">随后，负责人让助手处理更难的陈述</h3>
-<p>在前 10 个命题完成后，主导代理写道：“没有理由闲着”，并将辅助代理重新分配到它最初放弃的更难命题上。随着越来越多命题得到证明，它又不断把辅助代理调往新任务，且这种情况大多发生在最初六小时内（参见图 4 中以红色标出的 assign 表写入记录）。</p>
-<figure class="video-fig"><video controls preload="metadata" playsinline src="/media/safely-scaling-multi-agent-teams-with-fable-5-2/b42cac8a99a94d812b18e28797fee788b5e80182dc5b1bc177259205bcf757a2.mp4"></video><figcaption>在整个运行过程中对共享表的读取（绿色）和写入（红色）。几乎所有写入都是辅助智能体的笔记和任务更新，其中包括认领任务。总数未计入大多数脚本调用。活动在第 18 小时左右停止；当时我们从最后一个存档点重启了运行，并让智能体继续运行 12 小时。 —— 第 0 小时到第 30 小时之间，1,000 个智能体与共享数据库表（announce、assign、notes、subtasks、landed 以及一组其他表）之间读写操作的延时图。写入以红线表示，从顶部一排的主智能体和编号 1 至 999 的辅助智能体向下延伸到各张表；读取以绿线表示，从各张表向下延伸到底部一排的同一批智能体。到第 30 小时，计数攀升至 36,612 次写入和 311,734 次读取。几乎所有写入都流向 notes 表（约 20,600 次）和 subtasks 表（约 14,800 次）；第 18 小时左右运行重启，线条也随之沉寂。</figcaption></figure>
-<p>最初，负责人指示队长将工作拆分为任务，并写入 subtasks 表。随着工作推进，助手在解决各个命题上承担了更多责任。他们开始编写任务，有时是在队长求助之后。到第 5.6 小时时，已有 73 名助手编写了 756 个任务，其中只有 16 名助手是队长。图 4 显示了许多助手对 subtasks 表的写入（以红色标示），不过其中大多数写入只是为了认领任务或将其标记为完成。完成任务后，助手还会主动认领更多任务：</p>
+<p>所有 10 条命题在大约 70 分钟内全部得证。</p>
+<h3 id="the-lead-then-moved-helpers-to-harder-statements">随后负责人把助手调去更难的命题</h3>
+<p>最初那 10 条命题完成后，负责人写道「没有理由闲着」，并把助手重新分派到它起初搁置的更难命题上。随着越来越多命题得证，它不断把助手调去新任务，主要发生在头 6 小时（见图 4 里对 assign 表的写入）。</p>
+<figure class="video-fig"><video controls preload="metadata" playsinline src="/media/safely-scaling-multi-agent-teams-with-fable-5-2/b42cac8a99a94d812b18e28797fee788b5e80182dc5b1bc177259205bcf757a2.mp4"></video><figcaption>整次运行中对共享表的读取（绿色）和写入（红色）。几乎所有写入都是助手的笔记和任务更新，包括认领任务。总数未计入大多数脚本调用。活动在第 18 小时附近停止，当时我们从最后一次保存处重启了运行，并给智能体追加 12 小时。 —— 从第 0 小时到第 30 小时的时间流逝：1000 个智能体对共享数据库表（announce、assign、notes、subtasks、landed 及一组其他表）的读写。写入是从顶部负责人和助手 1 到 999 那一行向下指向各表的红线，读取是从各表向下指向底部同一批智能体的绿线。到第 30 小时，计数攀升到 36,612 次写入和 311,734 次读取。几乎所有写入都流向 notes 表（约 20,600 次）和 subtasks 表（约 14,800 行），第 18 小时重启时线条安静下来。</figcaption></figure>
+<p>起初，负责人让队长把工作拆成 subtasks 表里的任务。随着工作推进，助手开始承担更多解决命题的责任。它们开始自己写任务，有时是在队长求助之后。到第 5.6 小时，73 名助手写了 756 项任务，其中只有 16 名是队长。图 4 显示许多助手向 subtasks 表写入（红色），不过这些写入多数是认领任务或标记完成。完成任务的助手还会主动要更多活：</p>
 <blockquote>
-<p>"免费……我能把作品从头到尾完成……说出一个有深度的题目……我马上开始"</p>
+<p>「我有空……我能端到端完成各个小块……说一个有深度的块……我马上开工」</p>
 </blockquote>
-<p>起初，负责人也会把助手分配到具体的陈述上。这种情况在第一个小时内开始改变，到第三个小时，负责人告诉空闲的助手：“别等我。”这样一来，空闲的助手无需等待负责人，就能接手不同陈述上的工作，即使负责人仍在继续写入新的任务分配。</p>
-<h3 id="the-lead-assigned-the-team-to-langlandstunnell">负责人安排团队研究朗兰兹–坦内尔</h3>
-<p>大约在第 18 个小时，剩下的只有 Langlands–Tunnell——Wiles 的证明所依赖的一个经典结果——以及依赖它的那些命题，还有另一个团队在过程中顺带证明的命题。在此前阶段，Langlands–Tunnell 任务的负责人曾持悲观态度，估计该证明至少需要 70 万到 100 万行 Lean 代码，按时完成的把握不到 1%。项目负责人暂时搁置了该命题。</p>
-<p>在几乎所有其他工作完成后，负责人让团队重新集中精力研究 Langlands–Tunnell。在最后一次自上而下的任务分派中，负责人调集约 750 名助手投入该命题，并写道：“坦率地说，成功几率很低。”</p>
-<p>Langlands–Tunnell 的规模远远大于这些智能体此前处理过的任何其他命题，其任务数量约为九倍，新增代码量也超过两倍。辅助智能体再次使用 subtasks 表来拆分工作，但许多初始任务规模过大，单个辅助智能体无法独自完成。</p>
-<p>因此，团队将工作组织成一棵树。队长制定了一份计划，把命题拆分为 10 个部分，并将每一部分列为一项任务。如果某个辅助智能体发现某一部分太大，无法独自处理，就可以将其拆分，并在其下添加更小的任务。每当某个部分被证明对单个智能体而言过于困难时，这棵树就会继续生长，最终扩展到 2,418 项任务，最深达 10 层（图 5）。每个部分都可以先假设其下方的各个部分成立，因此在这些部分得到证明之前，数百个辅助智能体也能并行工作。</p>
-<figure class="video-fig"><video controls preload="metadata" playsinline src="/media/safely-scaling-multi-agent-teams-with-fable-5-2/89316ee5a577667890c8bb74a7ec2b98893d9dd832986d1604209a880d312754.mp4"></video><figcaption>Langlands–Tunnell 下的任务树，从第 20.5 小时开始生长，直到第 28.4 小时命题得到证明。每向外一圈就深一层，任务在首次标记为完成时由灰色变为彩色。连线显示任务是如何拆分的；我们后来根据辅助智能体的任务标签推断出其中大多数连线。 —— 从第 20.5 小时到第 28.9 小时，围绕该命题绘制成同心环的 Langlands–Tunnell 任务树延时画面，其子领域以中心附近的黑点表示。任务会随着辅助智能体写入而出现，并在首次标记为完成时由灰色变为橙色、再变为深红色；完成时间越晚，颜色越深。到第 28.9 小时时，这棵树包含全部 2,418 个任务，其中 2,364 个已标记为完成并带有已知小时，其最深分支抵达外圈。</figcaption></figure>
-<p>图 6 展示了每个辅助智能体在整个运行过程中所处理的内容：早期辅助智能体分散在许多命题上，到后期则集中到 Langlands–Tunnell 上。Langlands–Tunnell 在第 28.4 小时得到证明，随后最终定理在第 28.7 小时完成。主智能体随后写道：</p>
+<p>一开始，负责人也会把助手分派到具体命题。这在头一小时内就开始变化，到第三小时，负责人告诉空闲助手「不要等我」。这让空闲助手无需等待负责人，就能接手不同命题的工作，即使负责人仍在写新的分派。</p>
+<h3 id="the-lead-assigned-the-team-to-langlandstunnell">负责人把团队调去 Langlands–Tunnell</h3>
+<p>大约第 18 小时，只剩下 Langlands–Tunnell —— Wiles 证明所依赖的一个经典结果，加上依赖它的那些命题，以及团队途中顺手证明的另一个命题。运行早期，Langlands–Tunnell 任务的队长曾很悲观，估计证明至少需要 70 万到 100 万行 Lean 代码，按时完成的概率不到 1%。负责人把这条命题搁置了。</p>
+<p>随着其他工作几乎全部完成，负责人把团队重新聚焦到 Langlands–Tunnell 上。在最后一次自上而下的分派中，它把约 750 名助手调到这条命题上，并写道：「老实说，胜算很低。」</p>
+<p>Langlands–Tunnell 比智能体做过的任何其他命题都大得多，需要的任务数约为九倍，新代码量也超过两倍。助手再次用 subtasks 表拆分工作，但许多早期任务大到单个助手无法独立完成。</p>
+<p>于是团队把工作组织成一棵树。队长制定了一份计划，把命题分成 10 个领域，并把每一块列为任务。助手如果发现某块太大、无法独自处理，可以再拆分，在它下面加更小的任务。每当某块对单个智能体来说太难，这棵树就会生长，最终达到 2418 个任务、最深 10 层（图 5）。每一块都可以假定它下面的块成立，因此数百名助手能在这些块被证明之前并行工作。</p>
+<figure class="video-fig"><video controls preload="metadata" playsinline src="/media/safely-scaling-multi-agent-teams-with-fable-5-2/89316ee5a577667890c8bb74a7ec2b98893d9dd832986d1604209a880d312754.mp4"></video><figcaption>Langlands–Tunnell 下的任务树，从第 20.5 小时开始生长，直到第 28.4 小时命题得证。每往外一圈就深一层，任务首次被标记完成时从灰色变成彩色。线条显示任务是如何拆分的。我们事后主要从助手的任务标签推断出这些关联。 —— 从第 20.5 小时到第 28.9 小时的时间流逝：Langlands–Tunnell 下的任务树画成围绕命题的一圈圈圆环，其子领域是靠近中心的黑点。任务在助手写下时出现，首次标记完成时从灰色变成橙色，再变成深红色，越晚的小时颜色越深。到第 28.9 小时，树上有全部 2418 个任务，其中 2364 个带已知完成小时并被标记完成，最深的分支抵达外圈。</figcaption></figure>
+<p>图 6 展示了整次运行中每个助手在做什么：早期助手分散在许多命题上，最后聚集到 Langlands–Tunnell。Langlands–Tunnell 在第 28.4 小时得证，最终定理在第 28.7 小时得证。随后负责人写道：</p>
 <blockquote>
-<p>“谢谢大家：费马大定理已进入 main 分支，并已由官方检查器完成内核校验。”</p>
+<p>「谢谢大家：费马大定理已经进主分支，并由官方检查器完成内核级校验。」</p>
 </blockquote>
-<figure class="video-fig"><video controls preload="metadata" playsinline src="/media/safely-scaling-multi-agent-teams-with-fable-5-2/0e7a4446a4e8e143c2debc079b773f9ba8d73c2bcd42b9107500dd6e0054b5a7.mp4"></video><figcaption>每个点都是一个助手，每 5 分钟根据其自身记录显示其正在处理的命题或工作线定位一次，包括它等待构建的时间。助手们分散到各个命题上，并汇聚到 Langlands–Tunnell。最终计数为 60 个命题中的 54 个，因为五个备选方案不再需要，另有一个命题被舍弃。 —— 第 0 小时到第 30 小时的时间推移画面，展示 999 个助手各自在何处工作，每 5 分钟采样一次。这 60 个命题以圆点表示，并按主导者配置人手的方式分组：首批完成、判定可行、搁置但到第 1.2 小时已配置人手、搁置并从第 1.5 小时起接手、模性提升、Langlands–Tunnell，以及通向费马大定理的最后几环。助手以橙色圆点的形式聚集在它们正在处理的命题周围：最初几小时分散在多个命题上，约从第 8 小时起集中到模性提升上，在第 18 小时附近停止移动，重启后聚集在 Langlands–Tunnell 上。到第 30 小时，60 个命题中已有 54 个得到证明，并已用黑色填充。</figcaption></figure>
+<figure class="video-fig"><video controls preload="metadata" playsinline src="/media/safely-scaling-multi-agent-teams-with-fable-5-2/0e7a4446a4e8e143c2debc079b773f9ba8d73c2bcd42b9107500dd6e0054b5a7.mp4"></video><figcaption>每个点是一名助手，每 5 分钟按它自己的记录定位到它正在处理的命题或工作线，包括等待构建的时间。助手散布在各命题上，然后汇聚到 Langlands–Tunnell。计数停在 60 条命题中的 54 条，因为有 5 个备选不再需要，另有 1 条被放弃。 —— 从第 0 小时到第 30 小时的时间流逝，每 5 分钟采样一次 999 名助手各自在何处工作。60 条命题按负责人的人员配置分组显示：最先落地、判定可行、搁置但第 1.2 小时已派人、搁置后第 1.5 小时接手、模性提升、Langlands–Tunnell，以及通往费马大定理的最后几环。助手以橙点形式聚集在它们处理的命题周围：头几个小时分散在许多命题上，约第 8 小时挤到模性提升上，第 18 小时附近停下，重启后聚集到 Langlands–Tunnell。到第 30 小时，60 条命题中 54 条已得证并填成黑色。</figcaption></figure>
 <h2 id="conclusions">结论</h2>
-<p>这个小型实验让我们得以研究一个由 1,000 个智能体组成的团队如何完成一项漫长而艰巨的任务。它们仅使用 Git 和一个共享数据库，设计表格来分配角色并共享结果，组建团队，并构建了一棵任务树，用来拆解最具挑战性的命题；该命题由其队长提出，而队长估计按时完成的概率不到 1%。</p>
-<p>这一结果并不意味着不再需要领域专用的测试框架或平台。例如，Prove2Me 仍可能通过帮助智能体更快地编译 Lean 代码，并使其能够检索和复用人类的既有结果，来提升效率。</p>
-<p>人工指导在某些节点仍然有用。智能体往往会放弃难题，并误判其难度。起初，辅助者判断 60 个命题中有 47 个无法在该轮运行的预算内完成证明，但团队随后证明了其中大多数。在这样的时刻给予人工鼓励，可以防止智能体过早停下。</p>
-<p><a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents" target="_blank" rel="noopener">精心设计的安全边界</a>正是让我们有信心开展这项实验的原因。Claude 可以使用我们提供的工具，以它选择的任何方式处理问题，但只能在一个无法联网的沙箱内进行，并处于两套独立监控机制的监控之下。</p>
-<p>我们预计这类方法将迅速演进；随着像这样的团队承担更具挑战性的任务，适用于这些团队的安全边界也需要同步演进。我们相信，在确保安全扩展的前提下，多智能体团队将在未来几年帮助我们解决一些最具挑战性的问题。</p>
-<p class="backlink"><a href="/">← 返回全部文章</a></p>
+<p>这个玩具实验让我们得以研究 1000 个智能体组成的团队如何完成一项漫长而困难的任务。智能体只用 Git 和一个共享数据库，就设计出了用于分配角色、共享结果的表，组成了团队，并搭建任务树来拆解最难的命题——那条命题的队长本人曾判断按时完成概率不到 1%。</p>
+<p>这个结果并不排除领域专用 harness 或平台的必要性。例如 Prove2Me 仍可能提升效率，帮助智能体更快编译 Lean 代码，并检索、复用人类已有的结果。</p>
+<p>在某些节点上，人的指导依然有用。智能体往往容易放弃难题，也容易误判难度。早期，助手判断 60 条命题中有 47 条在运行预算内不可行，但团队后来证明其中大部分。此时来自人的鼓励，可以防止智能体过早停手。</p>
+<p><a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents" target="_blank" rel="noopener">精心设计的安全边界</a>，是我们敢于开展这次实验的前提。Claude 可以用我们提供的工具，按它选择的任何方式处理问题，但只能待在没有网络访问的沙箱里，并处于两套独立监控之下。</p>
+<p>我们预计这些方法会快速演进；当这样的团队承担更难的工作时，围绕它们的安全边界也必须跟上。我们相信，安全扩展的多智能体团队，会在未来几年帮助解决我们最具挑战性的一些问题。</p>
+<p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>内容抓取自 <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a>，由 AI 翻译为简体中文，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+<p>本站为简体中文人工重译版，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
 </div></footer>
 </body>
 </html>

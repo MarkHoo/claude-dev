@@ -1,138 +1,138 @@
-# 应该使用哪个 Claude 模型进行开发？Fable、Opus、Sonnet 还是 Haiku
+# 该用哪个 Claude 模型来构建？Fable、Opus、Sonnet 还是 Haiku
 
-选择哪款 Claude 模型、它们的费用是多少，以及如何搭配使用。
+该选哪个 Claude 模型、它们要多少钱，以及如何把它们搭配起来用。
 
-- Author: Addy Osmani（技术团队成员）
-- Published: 2026-11-09
-- URL: <https://claude.dev/blog/which-claude-model-should-you-build-with/>
+- 作者：Addy Osmani（技术团队成员）
+- 发布于：2026-11-09
+- URL：<https://claude.dev/blog/which-claude-model-should-you-build-with/>
 
 ---
 
-当前 Claude 产品线包含四款已正式提供的模型：Claude Haiku 5.5、Claude Sonnet 5.5、Claude Opus 5.5 和 Claude Fable 5.2。Claude Mythos 5.2 是我们在网络安全和生命科学研究方面能力最强的模型，可通过我们的验证计划获得。
+目前 Claude 产品线有四个全面可用的模型：Claude Haiku 5.5、Claude Sonnet 5.5、Claude Opus 5.5 和 Claude Fable 5.2。Claude Mythos 5.2 是我们在网络安全和生命科学研究方面能力最强的模型，通过我们的验证计划提供。
 
-如果你基于 Claude Platform 开发，或使用 [Claude Code](https://claude.com/product/claude-code) 工作，可能会想知道常见任务该选择哪个模型。本文将帮助你回答这个问题，并说明如何权衡取舍。
+如果你在 Claude Platform 上构建，或者在 [Claude Code](https://claude.com/product/claude-code) 里工作，可能会想知道常见任务该用哪个模型。本文帮你回答这个问题，并说明如何权衡。
 
-[视频：一张小巷照片，由 Claude Haiku 5.5、Sonnet 5.5、Opus 5.5 和 Fable 5.2 用代码渲染。每张图像都是模型编写的一个 Python 程序，并调用它自己也编写的绘图引擎，展示从第一层到最终完成的过程。演示：Lance Martin。](../media/which-claude-model-should-you-build-with/c5d7df0a1f47ff734b6d8c6e050bbb99217ca37684b34f154e6939b14c06c99d.mp4) — 一张夜晚狭窄小巷的照片，旁边是由 Haiku 5.5、Sonnet 5.5、Opus 5.5 和 Fable 5.2 用代码生成的四种渲染效果，每一种都从第一层逐步构建到完成。
+[视频：同一张小巷照片，分别由 Claude Haiku 5.5、Sonnet 5.5、Opus 5.5 和 Fable 5.2 用代码渲染。每张图都是模型写出的 Python 程序，调用它自己写的绘图引擎，从第一层展示到完成。演示：Lance Martin。](https://claude.dev/media/c5d7df0a1f47ff734b6d8c6e050bbb99217ca37684b34f154e6939b14c06c99d.mp4) —— 一张夜晚狭窄小巷的照片，旁边是 Haiku 5.5、Sonnet 5.5、Opus 5.5 和 Fable 5.2 用代码做的四个渲染版本，每个都从第一层逐步搭到完成。
 
-## TL;DR {#tldr}
+## 太长不看 {#tldr}
 
-简而言之，在 Opus 5.5 上开展大多数工作时，都应从其默认工作量级别 `medium` 开始。
+简单来说：大多数工作都应该从 Opus 5.5 的默认 effort 级别 `medium` 开始。
 
-它之所以是 Claude Code 的默认模型，是有原因的：其每个输入和输出 token 的成本只有 Fable 5.2 的一半，而且对于大多数编码和知识工作，我们都建议从这个模型入手。
+它成为 Claude Code 默认模型是有原因的。它的输入和输出词元价格只有 Fable 5.2 的一半，也是我们推荐大多数编码和知识工作起步用的模型。
 
-从那时起：
+在此基础之上：
 
-- 对于范围界定清晰的日常工作，可切换到 Sonnet 5.5，例如修复 bug 或按规格说明开发功能。不过，规范清晰并不意味着就应该使用 Sonnet。迁移或性能优化可能有清晰的规范，但仍然足够困难，需要使用 Opus 5.5；如果是其中规模很大的任务，则使用 Fable 5.2。
-- 对于最简单的、大批量工作，可进一步切换到 Haiku 5.5，例如分类、路由和抽取。Haiku 5.5 也很适合与子代理一起使用，处理更大型模型的辅助任务。
-- 对于编程、金融和科学领域中最具挑战性的技术项目，则应升级使用 Claude Fable 5.2。当 Opus 5.5 在 `high` 下仍然不够用时，也应升级使用；或者用于[长时间无人值守运行](../posts/safely-scaling-multi-agent-teams-with-fable-5-2/)。
+- 对范围清晰的日常工作，比如修 bug 或按规格做功能，降到 Sonnet 5.5。不过，规格清楚并不意味着就该用 Sonnet。一次迁移或性能优化即使规格清楚，也可能难到需要用 Opus 5.5；大工程则要用 Fable 5.2。
+- 对最简单的、量大面广的工作，比如分类、路由和抽取，再降到 Haiku 5.5。Haiku 5.5 也适合给围绕更大模型做旁支任务的子智能体使用。
+- 对编码、金融和科学领域最难的技术项目，升到 Claude Fable 5.2。当 Opus 5.5 在 `high` 仍然不够时，或者面对[长时间无人值守运行](https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/)时，也要升级。
 
-在换模型之前，先尝试调整你的推理投入级别。对于成本和能力而言，这是一个更精细的调节旋钮。超过 `high` 后，再提高一级推理投入的成本可能就与换用更大的模型相当，因此应在自己的实际任务上对两者进行比较。如果已经超过 `high`，不妨改为在较低推理投入下测试更高一档的模型。相反，降低一级也可能让你以更低的成本获得所需结果。
+在换模型之前，先试试调 effort 级别。它对成本和能力的调节更精细。超过 `high` 后，再升一级 effort 的成本可能和换更大模型一样，所以要在你自己的任务上把两者都比一比。如果你已经超过 `high`，不如试试用更低 effort 的下一档模型。反过来，降一级也能以更低的费率拿到你要的结果。
 
-当模型需要更长时间思考、调用更多工具或进行更多自我检查时，提高思考强度会有所帮助。但请记住，这也会增加延迟。此外，提升到更高的思考强度并不会赋予模型它原本不具备的知识或技能。要做到这一点，你仍然需要升级到更高一档的模型。
+当模型需要想得更久、调用更多工具，或者多检查自己的工作时，更高 effort 会有帮助。但请记住，它也会增加延迟。另外，升 effort 不会给模型带来它本来没有的知识或技能。那需要你升级模型。
 
-## 按任务选择模型 {#pick-a-model-by-task}
+## 按任务选模型 {#pick-a-model-by-task}
 
-| 任务 | 起始模型 | 起始推理强度 | 原因 |
-| --------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 日常工程开发和调试。跨多个 PR 的功能开发 | Opus 5.5 | `medium`（默认），然后 `high` | 在成本与能力之间取得平衡，适合日常任务。 |
-| 分类、路由、打标和大批量抽取 | Haiku 5.5 | `medium`（默认） | 在该模型系列中成本和延迟最低。 |
-| 用于搜索文件、读取日志或做总结的子代理 | Haiku 5.5 或 Sonnet 5.5 | 模型的默认设置 | 错误答案很容易识别，而需要判断的部分仍由主模型负责。 |
-| 聊天和交互式会话 | Sonnet 5.5（或用于大量简单聊天的 Haiku 5.5） | `low` 或 `medium` | Sonnet 5.5 速度很快，尤其是在 `low` 或 `medium` 推理强度下。 |
-| 范围明确的编码任务，例如修复 bug、功能迭代和规格驱动的工作 | Sonnet 5.5 | `medium`，难度更高时再 `high` | 它能很好地处理范围明确的任务，token 价格只有 Opus 5.5 的一半。 |
-| 日常文档、幻灯片和电子表格 | Sonnet 5.5 | `high`（默认；在 Claude Code 中为 `medium`） | 它迭代速度快，且对设计有很强的判断力。对于复杂的财务模型，或基于大量原始素材整理的文档，建议从 Opus 5.5 开始。 |
-| 需要反复执行的智能体任务，例如调查、审查或起草 | Sonnet 5.5 | `medium` | 定义清晰且重复执行的任务很少需要更大的模型。 |
-| 计算机使用和视觉密集型工作流 | Opus 5.5 | `medium` | 这类运行会围绕大量截图和图像进行长时间的智能体循环，正是 Opus 5.5 专为处理的长时间智能体工作。 |
-| 大型重构和迁移、架构规划，以及管理大量子代理 | Fable 5.2 | `medium`，然后 `high`（API 默认值为 `high`） | 它是 Anthropic 目前在技术领域能力最强的正式可用模型。 |
-| 深度研究，以及科学或定量分析 | Fable 5.2 | `medium`，然后 `high`（API 默认值为 `high`） | 它专为编程、金融和科学领域中最困难的技术项目而打造。 |
-| 你还不确定时 | Opus 5.5 | `medium`（默认） | Claude Code 在 Pro、Max、Ultra、Team、Enterprise 和 Anthropic API 上默认使用它，平台文档也推荐将其作为起点。 |
+| 任务 | 起步模型 | 起步 effort | 原因 |
+| ---- | -------- | ----------- | ---- |
+| 日常工程与调试，跨多个 PR 的功能工作 | Opus 5.5 | `medium`（默认），然后 `high` | 日常任务在成本与能力之间取得平衡。 |
+| 分类、路由、打标和大量抽取 | Haiku 5.5 | `medium`（默认） | 模型家族里成本和延迟最低。 |
+| 搜索文件、读日志或做摘要的子智能体 | Haiku 5.5 或 Sonnet 5.5 | 模型默认值 | 错误答案很容易被发现，判断权反正握在主模型手里。 |
+| 聊天和交互式会话 | Sonnet 5.5（量大且简单聊天用 Haiku 5.5） | `low` 或 `medium` | Sonnet 5.5 很快，尤其在 `low` 或 `medium` effort 下。 |
+| 范围明确的编码，如修 bug、功能迭代和规格驱动的工作 | Sonnet 5.5 | `medium`，难任务再 `high` | 它能以 Opus 5.5 一半的词元价格，很好地处理有范围的任务。 |
+| 日常文档、幻灯片和表格 | Sonnet 5.5 | `high`（默认；Claude Code 里是 `medium`） | 迭代快，设计眼光也强。对复杂财务模型，或基于一大堆源材料做的文档，从 Opus 5.5 开始。 |
+| 反复运行的智能体任务，如调查、审查或起草 | Sonnet 5.5 | `medium` | 定义清晰、重复的任务很少需要更大的模型。 |
+| 计算机使用和重度依赖视觉的工作流 | Opus 5.5 | `medium` | 这类运行是围绕大量截图和图片的长智能体循环，正是 Opus 5.5 为之打造的那类长时智能体工作。 |
+| 大型重构与迁移、架构规划，以及带领大量子智能体 | Fable 5.2 | `medium`，然后 `high`（API 默认是 `high`） | 它是 Anthropic 在技术方向上能力最强的全面可用模型。 |
+| 深度研究，以及科学或定量分析 | Fable 5.2 | `medium`，然后 `high`（API 默认是 `high`） | 它专为编码、金融和科学领域最难的技术项目打造。 |
+| 你还不确定 | Opus 5.5 | `medium`（默认） | Claude Code 在 Pro、Max、Ultra、Team、Enterprise 和 Anthropic API 上默认用它，平台文档也推荐它作为起点。 |
 
-## 四个模型并排对比 {#the-four-models-side-by-side}
+## 四个模型并排看 {#the-four-models-side-by-side}
 
-|                                                                                      | Haiku 5.5                                                            | Sonnet 5.5                                                      | Opus 5.5                                               | Fable 5.2                                     |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------- |
-| **适用场景**                                                                        | 高吞吐量、成本敏感型任务                                            | 快速、可靠地协助范围明确的任务                                 | 我们日常处理复杂编码和知识工作的主力模型             | 最具挑战性的开放式技术工作                   |
-| **相对延迟**                                                                        | 最快                                                                | 快                                                              | 中等                                               | 中等                                      |
-| **输入 / 输出（每百万 token）**                                                     | 提示词不超过 100K token 时为 $0.10 / $0.50，超过 100K 时为 $0.50 / $2.50 | $2 / $10                                                        | $4 / $20                                               | $8 / $40                                      |
-| **缓存读取（每百万 token）**                                                        | 不超过 100K 时为 $0.01，超过 100K 时为 $0.05                         | $0.10                                                           | $0.20                                                  | $0.20                                         |
-| **上下文窗口**                                                                      | 1M token                                                            | 1M token                                                       | 1M token                                              | 1M token                                     |
-| **最大输出**                                                                        | 128K token                                                          | 128K token                                                     | 128K token                                            | 128K token                                   |
-| **API 上的 thinking**                                                               | 自适应，默认开启，且可关闭                                          | 自适应，默认开启；`between_tools` 跳过前置思考                  | 自适应，始终开启                                      | 自适应，始终开启                             |
-| **API 上的默认 effort**（Claude Code 可能不同；`/effort status` 显示你当前的设置） | `medium`                                                             | `high`（Claude Code 中为 `medium`）                                | `medium`                                               | `high`（Claude Code 中为 `medium`）              |
-| **Fast mode**                                                                       | 否                                                                  | 否                                                              | 是                                                    | 是                                           |
+|  | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 | Fable 5.2 |
+| - | --------- | ---------- | -------- | --------- |
+| **为谁打造** | 量大、成本敏感的任务 | 对范围明确任务的快速、得力帮助 | 我们处理复杂编码与知识工作的日常主力 | 最有野心、最开放的技术工作 |
+| **相对延迟** | 最快 | 快 | 中等 | 中等 |
+| **每百万词元输入／输出** | 10 万词元以内 $0.10 / $0.50，以上 $0.50 / $2.50 | $2 / $10 | $4 / $20 | $8 / $40 |
+| **每百万词元缓存读取** | 10 万以内 $0.01，以上 $0.05 | $0.10 | $0.20 | $0.20 |
+| **上下文窗口** | 100 万词元 | 100 万词元 | 100 万词元 | 100 万词元 |
+| **最大输出** | 128K 词元 | 128K 词元 | 128K 词元 | 128K 词元 |
+| **API 上的思考** | 自适应，默认开启，可以关掉 | 自适应，默认开启；`between_tools` 跳过前置思考 | 自适应，始终开启 | 自适应，始终开启 |
+| **API 默认 effort**（Claude Code 可能不同；`/effort status` 显示你的设置） | `medium` | `high`（Claude Code 里是 `medium`） | `medium` | `high`（Claude Code 里是 `medium`） |
+| **快速模式** | 否 | 否 | 是 | 是 |
 
-价格为 Claude API 标价。有关基准测试结果，请参阅 [Fable 5.2 页面](https://www.anthropic.com/claude/fable)。
+价格是 Claude API 标价。基准结果请看 [Fable 5.2 页面](https://www.anthropic.com/claude/fable)。
 
-[视频：Claude Fable 5.2、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 各自构建同一个作品集网站，并排展示。演示：Addy Osmani。](../media/which-claude-model-should-you-build-with/fbb65d6e837fa666cd299a517960de215dab52aaf70d4a59f654d8164383d4c7.mp4) —— Fable 5.2、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 构建的四个作品集网站，并排展示。
+[视频：Claude Fable 5.2、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 各自搭同一个作品集网站，并排展示。演示：Addy Osmani。](https://claude.dev/media/fbb65d6e837fa666cd299a517960de215dab52aaf70d4a59f654d8164383d4c7.mp4) —— Fable 5.2、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 搭出的四个作品集网站，并排展示。
 
-## 权衡取舍 {#the-trade-offs}
+## 权衡 {#the-trade-offs}
 
-在模型之间做选择时，你实际上是在进行权衡取舍。例如，选择更大的模型，意味着优先获得能力，而牺牲延迟。这些就是需要仔细考虑的主要取舍。
+在模型之间选择时，你是在做权衡。比如选更大的模型，就是拿延迟换能力。以下是需要想清楚的主要权衡。
 
-### 能力与每完成一项任务的成本 {#capability-and-cost-per-finished-task}
+### 能力与每个已完成任务的成本 {#capability-and-cost-per-finished-task}
 
-一般来说，规模更大的模型每个 token 的成本更高，能力也更强，但成本与能力之间的这种权衡在任务层面并非普遍成立。
+一般来说，更大的模型每个词元更贵、能力更强，但成本与能力的权衡在任务层面并不总是成立。
 
-更高的每 token 价格并不总是意味着更高的每项任务成本，也不总是意味着更好的结果。正如我们在[投入精力](../posts/spending-your-effort/)中所示，在 Anthropic 的 Terminal-Bench 3.0 评测运行中，上一代 Fable 5.1 在 `max` 价位下得分为 58.0%，而 Opus 5.5 在 `high` 价位下得分为 58.9%，且 token 用量仅为前者的一半。
+更高的单价并不总意味着每个任务成本更高，或结果更好。正如我们在[《如何分配你的精力》](https://claude.dev/blog/spending-your-effort/)里展示的，在 Anthropic 跑的 Terminal-Bench 3.0 上，上一代 Fable 5.1 在 `max` 得分 58.0%，而 Opus 5.5 在 `high` 用一半词元拿到 58.9%。
 
-在最困难的任务上，价格差距可能会缩小。在 FrontierCode 2.0 上，Fable 5.2 在 `high` 下的得分与 Opus 5.5 在 `max` 下大致持平（45.3% 对 45.5%），而每项任务的成本大约只有后者的一半。因此，在困难任务上把 Opus 5.5 提升到 `high` 以上之前，可以先试试 Fable 5.2。对于日常工作，Opus 5.5 在 `medium` 下仍然是首选起点。基准测试结果见[发布公告](https://www.anthropic.com/claude-fable-and-mythos-5-2)。
+在最难的工作上，价格差距可能缩小。在 FrontierCode 2.0 上，Fable 5.2 在 `high` 的得分大致与 Opus 5.5 在 `max` 持平（45.3% 对 45.5%），而每个任务成本大约只有一半。所以在难任务上把 Opus 5.5 升过 `high` 之前，先测测 Fable 5.2。日常工作里，Opus 5.5 在 `medium` 仍是起点。基准结果见[发布文章](https://www.anthropic.com/claude-fable-and-mythos-5-2)。
 
-不过，Claude Platform 的 [成本与智能水平测量](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence) 也显示出小模型的局限。这类模型通常擅长处理输出可核验的大规模任务，而不太适合较长的智能体循环。
+不过，Claude Platform 的[成本与智能度量](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence)也显示了小模型的局限。这类模型通常在输出可检查的、量大的工作上表现良好，而不太适合长智能体循环。
 
-在比较两个模型时，除了核算典型任务的成本，也要核算任务集中最难任务的成本，因为最难任务通常占据大部分开销。在一个包含 20 道题的搜索基准测试中，仅两道题就占了 43% 的开销。
+比较模型时，要把你任务集里最难的题和典型题一起算价，因为最难的任务占了大部分开销。在一个 20 题的搜索基准里，两道题就占了 43% 的花费。
 
-[视频：Fable 5.2 展示游戏引擎如何构建世界。它以十六种风格绘制同一个 3D 场景，从线框和像素艺术到光线追踪，并标注每种技术。Dan Fein 演示。](../media/which-claude-model-should-you-build-with/256138a2f0c93acabc4e4c891626530d7df56bf9eca51b6a9b92b100b7af3ccd.mp4) — 一个 3D 湖畔场景以十六种渲染风格重新绘制，从线框和像素艺术到光线追踪。
+[视频：Fable 5.2 展示一个游戏引擎如何搭出一个世界。它把一个 3D 场景用十六种风格画出来，从线框、像素艺术到光线追踪，并标出每种技术。演示：Dan Fein。](https://claude.dev/media/256138a2f0c93acabc4e4c891626530d7df56bf9eca51b6a9b92b100b7af3ccd.mp4) —— 一个 3D 湖边场景被重画成十六种渲染风格，从线框、像素艺术到光线追踪。
 
-### 延迟与准确率的权衡 {#latency-against-accuracy}
+### 延迟对准确率 {#latency-against-accuracy}
 
-更快的配置完成得更早，但可能遗漏更多。在选择模型和投入级别之前，先想清楚用户能等待多久。对于用户需要等待的回复，建议从 Sonnet 5.5 的 `low` 或 `medium` 级别开始。
+更快的配置完成得更早，但可能漏得更多。选模型和 effort 级别前，先想清楚一个人能等多久。对人要等的回复，从 Sonnet 5.5 的 `low` 或 `medium` 开始。
 
-新一代模型往往比前代模型更快。Fable 5.2 生成输出的速度最高比 Fable 5.1 快 30%。Sonnet 5.5 的运行速度比 Sonnet 5 快 30%。
+新一代模型往往比前代更快。Fable 5.2 生成输出最多比 Fable 5.1 快 30%。Sonnet 5.5 比 Sonnet 5 快 30%。
 
-effort 级别与延迟大致呈正相关。判断准确率提升是否值得额外延迟。例如，在 SWE-bench Pro 上，Opus 5.5 在 `medium` 下的得分比 `high` effort 设置低约 2.5 分，成本约为后者的 70%。在 `low` 下，它的得分低约 8 分，成本约为三分之一。在 `xhigh` 下，它比 `high` 得分高约 1.4 分，代价是成本达到 `high` 的 2.5 倍。
+effort 级别和延迟大致正相关。判断准确率的提升是否值这些额外延迟。比如在 SWE-bench Pro 上，Opus 5.5 在 `medium` 得分比 `high` 低约 2.5 分，但成本只有 `high` 的约 70%。在 `low` 时低约 8 分，成本约为三分之一。在 `xhigh` 时高约 1.4 分，成本是 `high` 的 2.5 倍。
 
-通常，与调整投入程度相比，提供一种自我验证手段更具成本效益，且增加的延迟更少。当模型不足以胜任某项任务时，请按顺序执行以下步骤：
+很多时候，提供自我验证的手段，比改 effort 级别更划算，延迟也更小。当模型对某个任务还不够好时，按顺序做这些事：
 
-1. 通过测试、构建或调用端点的脚本，检查模型是否能够[验证自身工作](../posts/how-the-claude-code-team-thinks-about-verification/)。
-2. 将投入程度提高一级。
-3. 切换到下一档更高级的模型，并从低于你在使用较小模型时所用的投入级别开始。
+1. 检查模型能否[验证自己的工作](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)：用测试、构建，或调用端点的脚本。
+2. 把 effort 升一级。
+3. 换到下一档模型，并从比你用在小模型上更低的 effort 开始。
 
-如果你能自动检查结果，就先用低档运行所有任务，只将失败项用高档重新运行。在同一个 SWE-bench Pro 子集上，Opus 5.5 在 `low` 下运行、失败项在 `high` 下重跑时，通过率约为 97%，每项约 $0.17；相比之下，所有任务都在 `high` 下运行时，通过率为 95.3%，每项约 $0.29。
+如果你能自动检查结果，就把所有任务都放在低级别跑，只对失败的任务用高级别重跑。在同一个 SWE-bench Pro 子集上，Opus 5.5 在 `low` 跑、失败的用 `high` 重跑，通过率约 97%，每个任务约 $0.17；而所有任务都用 `high` 是 95.3%，每个 $0.29。
 
-如果你需要同一模型更快地回复，可以付费提升速度，而不必牺牲能力。在 Claude API 上，Opus 5.5 和 Fable 5.2 都提供 [快速模式](https://platform.claude.com/docs/en/build-with-claude/fast-mode)，以更高的价格提供更高的输出速度。
+如果你需要同一个模型更快回复，可以花钱买速度，而不是放弃能力。在 Claude API 上，Opus 5.5 和 Fable 5.2 都提供[快速模式](https://platform.claude.com/docs/en/build-with-claude/fast-mode)。
 
-### 上下文与成本的权衡 {#context-against-cost}
+### 上下文对成本 {#context-against-cost}
 
-当前一代的每个模型都拥有 100 万 token 的上下文窗口。大上下文有助于模型完成任务，但每一轮都会产生费用，因为每一轮都会重新发送它。话虽如此，[在长时间运行中，你的大部分输入费用都按缓存读取计费](https://claude.com/blog/claude-opus-5-5-built-for-coding-sessions-that-use-more-context)。
+当前这一代每个模型都有 100 万词元的上下文窗口。大上下文能帮模型完成任务，但每一轮都要为此付费，因为每一轮都会重新发送它。话虽如此，在长时间运行里，你输入的大部分都按缓存读取计费。
 
-Opus 5.5 的缓存读取费用为每百万 token 0.20 美元，Sonnet 5.5 为 0.10 美元。Fable 5.2 的费用同样是 0.20 美元，因此在一次长时间且大量依赖缓存的运行中，Fable 与 Opus 之间的差距归结到未缓存的输入和输出上；在这些部分，Fable 每 token 的费用是 Opus 的两倍。
+Opus 5.5 的缓存读取是每百万词元 $0.20，Sonnet 5.5 是 $0.10。Fable 5.2 同样是 $0.20，所以在长时间、缓存密集的运行里，Fable 和 Opus 的差距只剩未缓存的输入和输出，而在那里 Fable 的每个词元价格是 Opus 的两倍。
 
-在 [Opus 5.5 上一个任务的成本](../posts/what-a-task-costs-on-opus-5-5/) 中，单轮的缓存读取成本在 150K token 上下文下约为 $0.03。在 20K token 下约为 $0.004。
+在[《Opus 5.5 上一个任务要花多少钱》](https://claude.dev/blog/what-a-task-costs-on-opus-5-5/)里，上下文有 15 万词元时，一轮的缓存读取约 $0.03；在 2 万词元时约 $0.004。
 
-由此可以得到一个启示：主模型越大，精简的主上下文就越重要。把昂贵模型的上下文留给决策，让更便宜的子代理去做冗长的阅读工作。
+由此可以得出一点：主模型越大，精简的主上下文越重要。把昂贵模型的上下文留给做决定，让更便宜的子智能体去做啰嗦的阅读。
 
-Haiku 5.5 是唯一一个 token 价格随提示词长度变化的模型。最多 100K 个 token 的提示词按较低档计费，超过 100K 的提示词则按该费率的五倍计费。即便进入长提示词档位，其成本也只有 Sonnet 5.5 每 token 价格的四分之一。因此，Haiku 5.5 在短提示词场景中最划算，此时其成本仅为 Sonnet 5.5 输入价格的二十分之一。
+Haiku 5.5 是唯一一个词元价格随提示词长度变化的模型。不超过 10 万词元的提示词按较低档计费，超过 10 万则按五倍费率计费。长提示词档仍只有 Sonnet 5.5 单价的四分之一。因此 Haiku 5.5 在短提示词上最划算，此时它的价格只有 Sonnet 5.5 输入价格的二十分之一。
 
-当每次调用都需要长提示词时，应将 Haiku 5.5 与 Sonnet 5.5 按每个已完成任务的成本进行比较，而不是按标价。
+当每次调用都需要长提示词时，要按每个已完成任务的成本来比较 Haiku 5.5 和 Sonnet 5.5，而不是按标价。
 
-## 混合使用模型 {#mixing-models}
+## 混用模型 {#mixing-models}
 
-[视频：一个项目，四个模型，各负责一类工作。Claude Fable 5.2 将一家在线商店从 JavaScript 迁移到 TypeScript，Opus 5.5 构建月度订阅功能。Sonnet 5.5 撰写商品页面，Haiku 5.5 分类整理客户消息。Fable 5.2 的新代码合入后，Opus 5.5 开始开发其功能。Dan Fein 演示。](../media/which-claude-model-should-you-build-with/c8e9be266023661b9979d9af80bb8bc3e45766be6f55eb6726c788217b64e6d7.mp4) — 一家由四个模型同时构建的在线咖啡店：Fable 5.2 将代码迁移到 TypeScript，Opus 5.5 构建订阅功能，Sonnet 5.5 撰写商品页面，Haiku 5.5 分类整理客户消息。
+[视频：一个项目、四个模型，各自负责一类工作。Claude Fable 5.2 把一个在线商店从 JavaScript 迁到 TypeScript，Opus 5.5 做月度订阅。Sonnet 5.5 写产品页，Haiku 5.5 给客户消息分类。Fable 5.2 的新代码进来后，Opus 5.5 才开始自己的功能。演示：Dan Fein。](https://claude.dev/media/c8e9be266023661b9979d9af80bb8bc3e45766be6f55eb6726c788217b64e6d7.mp4) —— 一家由四个模型同时搭出的在线商店：Fable 5.2 把代码迁到 TypeScript，Opus 5.5 做订阅，Sonnet 5.5 写产品页，Haiku 5.5 给客户消息分类。
 
 ### 在自然断点处切换 {#switch-at-a-natural-break}
 
-提示缓存归属于创建它的模型。在新模型上的第一轮需要为整段对话支付缓存写入费用。为了让这一轮的输入更短，可以先在 Claude Code 中运行 `/compact`，或者用一个简短的书面计划开启新会话。在 API 上，请用截至目前工作的摘要而不是完整历史来开启新模型的对话。
+提示词缓存属于写下它的那个模型。你到新模型上的第一轮，要为整段对话付缓存写入的钱。要让这一轮更小，先在 Claude Code 里跑 `/compact`，或者用一份简短的书面计划开个新会话。在 API 上，让新模型的对话从一份截至目前的工作摘要开始，而不是完整历史。
 
-每个思考块都会记录生成它的模型，而每个模型只会读取某些其他模型的思考块。在 Claude API 和 Claude Models on Google Cloud（Google managed）上，Opus 5.5 会读取 Sonnet 5.5 和 Haiku 5.5 的思考块。Sonnet 5.5 会读取 Haiku 5.5 的思考块。Fable 5.2 会读取 Opus 5.5、Sonnet 5.5 和 Haiku 5.5 的思考块。在 Claude API 上，Fable 5.1 会读取 Opus 5.5 的思考块。
+每个思考块都记录了产出它的模型，而每个模型只会读取某些其他模型的块。在 Claude API 和 Google Cloud 上的 Claude 模型（Google 托管）上，Opus 5.5 会读 Sonnet 5.5 和 Haiku 5.5 的思考块。Sonnet 5.5 读 Haiku 5.5 的。Fable 5.2 读 Opus 5.5、Sonnet 5.5 和 Haiku 5.5 的。在 Claude API 上，Fable 5.1 读 Opus 5.5 的。
 
-向下切换到较低层级会丢失先前的推理过程，因为模型永远不会读取其上层级模型的思考块。其他移动方式也可能导致这种情况。当新模型无法读取先前模型的思考块时，API 会丢弃这些块，请求仍会成功。随后，新模型会在没有这些推理信息的情况下继续处理。
+往下一档移动会丢掉先前的推理，因为模型永远不会读比它高一档模型的块。其他移动也可能丢掉。当新模型读不到前一个模型的思考块时，API 会把它们丢掉，请求仍然成功。新模型随后在没有那些推理的情况下工作。
 
-[保留的思考过程](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking) 列出了每一种情况。从 Fable 5.2 切换到任何其他正式可用的模型，都会丢失其推理过程。
+[保留思考](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking)列出了所有情况。从 Fable 5.2 移到任何其他全面可用的模型，都会丢掉它的推理。
 
-### 让子代理使用更小的模型 {#put-subagents-on-smaller-models}
+### 把子智能体放在小模型上 {#put-subagents-on-smaller-models}
 
-[子代理在自己的上下文窗口中运行](https://claude.com/resources/articles/subagents-in-claude-code)，并返回一份摘要。你需要按其运行所用模型的费率支付其 token 费用。在 Claude Code 中，可以在子代理的定义中设置 `model: haiku` 或 `model: sonnet`。`CLAUDE_CODE_SUBAGENT_MODEL` 环境变量会为未指定模型的子代理设置默认值。
+[子智能体在自己的上下文窗口里运行](https://claude.com/resources/articles/subagents-in-claude-code)，并交回一份摘要。你按它所用模型的费率，为它的词元付费。在 Claude Code 里，在子智能体定义中设置 `model: haiku` 或 `model: sonnet`。`CLAUDE_CODE_SUBAGENT_MODEL` 环境变量为没有指定模型的子智能体设置默认值。
 
-将其保存为 `.claude/agents/log-reader.md`：
+把它存成 `.claude/agents/log-reader.md`：
 
 ```markdown
 ---
@@ -145,58 +145,58 @@ model: haiku
 Read the logs you're given. For each failure, report the file, the test name and the first error line. Don't edit any files.
 ```
 
-把小模型用在错误很容易被发现的任务上，比如查找文件、运行测试和读取日志。把代码修改和需要判断的任务交给主模型。如果小模型误读了搜索结果，主模型就可能打开错误的文件，并在上面浪费 token。
+把小模型留在错误很容易被发现的工作上，比如找文件、跑测试和读日志。把代码编辑和判断类决定留给主模型。当小模型误读了一条搜索结果时，主模型会打开错误的文件，并在上面花掉词元。
 
-[视频：观众请求显示某个图层，例如高程、骑行路线、雾或温度。Opus 5.5 负责规划任务，并行的 Haiku 5.5 子智能体在共享地图上绘制各自的部分。温度仅作示意，雾效只是氛围呈现，并非预报。地图数据 © OpenStreetMap 贡献者；高程数据来自 USGS 3DEP 激光雷达。由 Lance Martin 演示。](../media/which-claude-model-should-you-build-with/950d272911f41476f75100a3b79841d819cb624f5a702082e58e46bae75d3557.mp4) —— 一张旧金山要塞区地图。输入的“高程”“骑行路线”“雾”和“温度”请求分别会在侧边面板中展开为一组 Haiku 5.5 子智能体，它们将各自负责的部分绘制到地图上。
+[视频：观看者请求一个图层，比如高程、骑行路线、雾或温度。Opus 5.5 规划工作，并行的 Haiku 5.5 子智能体把各块画到一张共享地图上。温度仅作示意，雾是一种印象而非预报。地图数据 © OpenStreetMap 贡献者；高程来自 USGS 3DEP 激光雷达。演示：Lance Martin。](https://claude.dev/media/950d272911f41476f75100a3b79841d819cb624f5a702082e58e46bae75d3557.mp4) —— 一张旧金山 Presidio 的地图。输入的高程、骑行路线、雾和温度请求，各自在侧栏展开成一列 Haiku 5.5 子智能体，它们把自己那块画到地图上。
 
-在当前版本的 Claude Code 中，内置的 Explore 子代理会使用你当前会话的模型运行，而不是始终使用 Haiku。在 Claude API 上，该模型最高为 Opus。为了降低探索成本，可以定义一个名为 `Explore` 的自定义子代理，并配置 `model: haiku`。你可以使用 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 固定 `haiku` 别名所使用的模型。
+在当前版本的 Claude Code 里，内置的 Explore 子智能体运行在你会话的模型上，而不是始终跑在 Haiku 上。在 Claude API 上，那个模型上限是 Opus。为了让探索保持便宜，你可以自己定义一个叫 `Explore`、设为 `model: haiku` 的子智能体。你可以用 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 固定 `haiku` 别名所用的模型。
 
-在 Anthropic API 上，`haiku` 别名现在解析为 Haiku 5.5，这需要 Claude Code v2.1.293 或更高版本。在 Amazon Bedrock、Google Cloud、Microsoft Foundry 和 Claude Platform on AWS 上，它仍解析为 Haiku 4.5。Claude Code 的[模型配置](https://code.claude.com/docs/en/model-config)文档提供了详细信息。
+在 Anthropic API 上，`haiku` 别名现在解析到 Haiku 5.5，这需要 Claude Code v2.1.293 或更高版本。在 Amazon Bedrock、Google Cloud、Microsoft Foundry 和 AWS 上的 Claude Platform 上，它仍解析到 Haiku 4.5。Claude Code 的[模型配置](https://code.claude.com/docs/en/model-config)文档有细节。
 
-Claude Code 也有 `opusplan` 这个别名；使用该别名时，会在计划模式下用 Opus 制定计划，然后用 Sonnet 执行该计划。这会让你的代码编辑由 Sonnet 来完成。上面的建议则相反：它让代码编辑仍由主模型完成，只把那些出错也容易被发现的工作交给较小的模型。在将其作为默认选择之前，先在你自己的任务上评估 `opusplan`。
+Claude Code 还有 `opusplan` 别名：在规划模式下用 Opus 规划，然后用 Sonnet 执行计划。这把代码编辑交给了 Sonnet。上面的建议正好相反：把代码编辑留在主模型上，只把错误容易发现的工作交给小模型。在把 `opusplan` 设为默认之前，先在你要做的任务上测一测。
 
-### 将艰难决策上报给顾问 {#escalate-hard-decisions-to-an-advisor}
+### 把艰难决定升级给顾问 {#escalate-hard-decisions-to-an-advisor}
 
-[advisor 工具](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool)（beta）将更快、更便宜的 executor 模型与能力更强的 advisor 模型搭配使用。executor 负责执行任务，并可在执行过程中向 advisor 寻求指导。大多数 token 按 executor 的费率计费。只有在 advisor 能补上 executor 不具备的能力，并且 executor 请求建议时，advisor 才会提供帮助；而在低 effort 下，executor 请求建议的频率更低。
+[advisor 工具](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool)（beta）把一个更快、更便宜的执行模型和一个更强的顾问模型配对。执行模型跑任务，中途可以向顾问求指导。大部分词元按执行模型的费率计费。只有顾问能补上执行模型缺的能力、且执行模型主动请教时，它才有用；而在低 effort 下，执行模型较少请教。
 
-可能带来收益的场景：大多数轮次都是常规操作的智能体式工作。该平台的成本指南持谨慎态度：在其顾问表中的四种配对里，没有一个明确优于单独使用执行器；而且，只有在执行器主动咨询顾问时，顾问才能发挥作用。先测量执行器的咨询率。检查你的执行器接受哪些顾问。例如，Sonnet 5.5 执行器接受 Fable 5.2、Opus 5.5、Opus 5 和 Sonnet 5.5，而 Fable 5.2 执行器只接受 Fable 5.2 或 Mythos 5.2。
+可能值得用的场景：大多数轮次都是常规工作的智能体任务。平台的成本指南很谨慎：在它的顾问配对表里，四组配对没有一组明显胜过单独的执行模型，而且顾问只有在执行模型咨询它时才能帮忙。先测一下你执行模型的咨询率。查一下你的执行模型接受哪些顾问。比如 Sonnet 5.5 执行模型接受 Fable 5.2、Opus 5.5、Opus 5 和 Sonnet 5.5，而 Fable 5.2 执行模型只接受 Fable 5.2 或 Mythos 5.2。
 
-增益有限之处：其中一种组合是，在 `high` 下由 Opus 5.5 担任执行器、Fable 5.1 担任顾问，参与一项内部编码基准测试。它取得了 90.1% 的成绩，每次尝试花费 2.92 美元。这比在 `high` 下单独使用 Opus 5.5 高出 1.7 个百分点，但成本约为其 2.1 倍。这样幅度的提升已接近多次运行间噪声的边缘，也大致就是提高 effort 本可能换来的收益。
+帮助不大的场景：其中一组配对是内部编码基准上用 Opus 5.5 在 `high` 做执行模型、Fable 5.1 做顾问。它得分 90.1%，每次尝试 $2.92。这比单独 Opus 5.5 在 `high` 高 1.7 分，但钱大约翻了 2.1 倍。这么大的增益已经接近运行间噪声的边缘，而且和直接提高 effort 差不多。
 
-### 将批量工作委派给成本更低的执行者 {#delegate-bulk-work-to-cheaper-workers}
+### 把批量工作交给更便宜的工人 {#delegate-bulk-work-to-cheaper-workers}
 
-上文介绍的 Subagents 会在一个主模型保持主线推进的同时处理旁支任务。这种模式适用于规模超出单个上下文窗口的工作。顶级模型负责统筹，拆分任务，将各个部分并行交给多个成本更低的工作模型，再合并返回的结果。在一个覆盖约 2200 万 token 源代码的内部缺陷搜索基准测试中，由 Opus 5.5 担任主导模型、Sonnet 5.5 担任工作模型（最多同时 25 个）的方案，比 Opus 5.5 单独以默认 effort 运行时成本低约三分之一，得分大致相同。
+上面的子智能体是在一个主模型保持主线时处理旁支任务。这个模式适用于比一个上下文窗口更大的工作。顶层模型负责牵头、拆任务、把各块并行交给许多更便宜的工人，再合并回来的结果。在一个对约 2200 万词元源代码做的内部缺陷搜索基准上，Opus 5.5 牵头、Sonnet 5.5 做工人（最多同时 25 个），成本比 Opus 5.5 单独在默认 effort 下低约三分之一，得分大致相同。
 
-在 Claude Platform 上，Claude Managed Agents 中的[多智能体编排](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration)会为你提供一个协调智能体和一组工作智能体。对于单条由相互依赖步骤组成的链，或能放进单个上下文窗口的工作，可以跳过这种方式；在这类场景中，规划和合并的开销超过了它们带来的收益。[何时将子智能体并入主智能体循环](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop)介绍了什么时候单个智能体循环优于一组子智能体。
+在 Claude Platform 上，Claude Managed Agents 里的[多智能体编排](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration)给你一个协调者智能体和一组工人名单。如果是一条依赖步骤链，或者工作能放进一个上下文窗口，就别用它；那种情况下规划和合并的开销大于收益。[何时把子智能体折进主智能体循环](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop)讲了什么时候单个智能体循环胜过子智能体团队。
 
-## 迁移前检查兼容性 {#check-compatibility-before-migrating}
+## 迁移前先检查兼容性 {#check-compatibility-before-migrating}
 
-模型选择主要取决于能力和成本，但并非总能只改一下模型名称、其他什么都不动。当前所有模型都支持工具使用和图像输入，但在将一个请求从一个模型迁移到另一个模型之前，仍有一些差异需要测试。
+模型选择主要是能力和成本问题，但你不能总是只改个模型名、其他什么都不动。当前每个模型都支持工具调用和图片输入，但把请求从一个模型挪到另一个模型之前，还有差异要测。
 
-- **Fable 5.2 将保留 thinking 功能扩展到每个 API 账户。** 只要 Fable 5.2 thinking 块之前的任何内容发生变化，包括系统提示词、工具或较早的消息，API 就会返回 400 错误拒绝该请求，除非你选择删除受影响的 thinking。如果你通过 Claude Code、Claude Agent SDK 或 [Claude Managed Agents](https://claude.com/platform/claude-managed-agents) 构建请求，则无需做任何更改。如果你自己的代码会修改消息历史记录，请让其保持仅追加，并在切换前进行测试。
-- **Thinking。** Opus 5.5 和 Fable 5.2 始终启用 thinking，关闭 thinking 的请求会返回错误。Sonnet 5.5 默认启用 thinking，`between_tools` 会将 thinking 限制在工具调用之间的间隙。Haiku 5.5 默认启用 thinking，你可以在 `high` effort 或更低级别下关闭 thinking。对于所有这些模型，请通过 `type` 读取内容块，因为响应可能以 thinking 块开头。
-- **强制工具使用。** 在 Sonnet 5.5、Opus 5.5 和 Fable 5.2 上，将 `tool_choice` 设置为 `any` 或 `tool` 会返回 400 错误。改为发送 `auto`，将工具标记为 `strict: true`，并在提示词中说明何时使用它。
-- **计算机使用。** Opus 5.5、Sonnet 5.5、Haiku 5.5 和 Fable 5.2 仅支持在 Claude API 和 Claude Models on Google Cloud (Google managed) 上通过 `computer_toolset_20260801` 工具集实现计算机使用功能。
-- **从 Haiku 4.5 迁移到 Haiku 5.5。** 将 `budget_tokens` 替换为 effort 级别，并移除 `temperature`、`top_p` 和 `top_k` 的非默认值，它们会返回 400 错误。让 `messages` 以用户轮次结束，因为最后是供模型继续的助手轮次也会返回 400 错误。
-- **安全回退。** Opus 5.5、Sonnet 5.5 和 Fable 5.2 会运行安全分类器，这些分类器最常标记网络安全和生物学内容。在 Claude Code 中，被标记的请求可能会改在较旧模型上重新运行，会话记录中的提示会告诉你是哪一个模型。Fable 5.2 沿用 Fable 5.1 使用的回退模型。被标记的网络安全请求会回退到 Opus 4.8，被标记的生物学请求会回退到 Opus 5。
+- **Fable 5.2 把保留思考扩展到了所有 API 账户。** 如果 Fable 5.2 思考块之前的任何内容发生变化，包括系统提示词、工具或更早的消息，API 会以 400 错误拒绝请求，除非你选择丢掉受影响的思考。如果你通过 Claude Code、Claude Agent SDK 或 [Claude Managed Agents](https://claude.com/platform/claude-managed-agents) 构建请求，无需改动任何东西。如果你自己的代码会改写历史，请保持它只追加，并在切换前测试。
+- **思考。** Opus 5.5 和 Fable 5.2 始终思考，关掉思考的请求会报错。Sonnet 5.5 默认思考，`between_tools` 把思考限制在工具调用之间。Haiku 5.5 默认思考，且可以在 `high` 或更低 effort 下关掉。在所有模型上，都要按 `type` 读取内容块，因为响应可能以思考块开头。
+- **强制工具使用。** 在 Sonnet 5.5、Opus 5.5 和 Fable 5.2 上，`tool_choice` 设为 `any` 或 `tool` 会返回 400 错误。要发 `auto`，把工具标为 `strict: true`，并在提示词里说明何时用它。
+- **计算机使用。** Opus 5.5、Sonnet 5.5、Haiku 5.5 和 Fable 5.2 在 Claude API 以及 Google Cloud 上的 Claude 模型（Google 托管）上，只通过 `computer_toolset_20260801` 工具集支持计算机使用。
+- **Haiku 4.5 到 Haiku 5.5。** 用 effort 级别替换 `budget_tokens`，并去掉非默认的 `temperature`、`top_p` 和 `top_k` 值，它们会返回 400 错误。让 `messages` 以用户轮次结尾，因为让模型继续的最后一条助手轮次也会返回 400 错误。
+- **安全回退。** Opus 5.5、Sonnet 5.5 和 Fable 5.2 会运行安全分类器，最常标记网络安全和生物内容。在 Claude Code 里，被标记的请求可以改在旧模型上重跑，记录里会有一条通知告诉你是哪一个。Fable 5.2 保留了 Fable 5.1 使用的回退模型：被标记的网络安全请求回退到 Opus 4.8，被标记的生物请求回退到 Opus 5。
 
-如果一个系统运行多个模型，就按其中最严格的模型来构建每个请求：让历史记录保持仅追加，发送 `tool_choice: auto` 时附带严格的工具定义，通过 `type` 读取内容块，并以足够精确的措辞编写提示词和工具描述，让最严格按字面解释的模型也能正确理解。这样，某个步骤就可以在不同层级之间上下调整，而无需修改代码。当路由规则很简单时，例如每种步骤类型对应一个模型，就让代码来选择模型，而不要让模型来选择。
+如果一个系统跑多个模型，就按其中最严格的那个来构建每个请求：历史保持只追加，带严格工具发 `tool_choice: auto`，按 `type` 读取内容块，提示词和工具描述写得足够精确，让最字面的那个模型也能懂。这样某一步就能升级或降级，而不用改代码。当路由规则很简单时，比如每种步骤类型对应一个模型，让代码来选模型，而不是让模型来选。
 
-## 衡量自己的工作 {#measure-on-your-own-work}
+## 用你自己的任务来测量 {#measure-on-your-own-work}
 
-像上文中的 SWE-bench Pro 和 Terminal-Bench 分数这样的公开结果，可以帮你确定一个起始模型。然后，在最终选定之前，用你自己的任务测试这些候选模型。
+像上面的 SWE-bench Pro 和 Terminal-Bench 数字这样的公开结果，能给你一个起步模型。然后在投入之前，用你自己的任务测一测候选模型。
 
-1. 抽取一批真实任务样本。为每项任务编写结果校验，例如通过的测试、已关闭的工单或正确的行数。
-2. 让每个候选模型在两到三个投入级别下运行，每次都在各自独立的会话中进行，以免各次运行共享缓存。从每个响应的 `usage` 字段记录每项已完成任务的成本。
-3. 绘制得分与支出的关系图。只有当多模型配置在该图上优于所有单模型点时，才保留它。
-4. 在正式切换之前，先让胜出方案在一部分真实流量上以影子模式运行。
+1. 抽取一批真实任务。为每一个写一个结果检查，比如测试通过、工单关闭或行数正确。
+2. 每个候选模型跑两到三个 effort 级别，每次都在独立会话里跑，这样运行之间不共享缓存。从每个响应的 `usage` 字段记录每个已完成任务的成本。
+3. 画出分数对花费的图。只有当多模型配置在这张图上胜过每一个单模型点时，才保留它。
+4. 全面切换前，先在一小部分真实流量上以影子模式跑胜出的方案。
 
-要在 Claude Code 中快速检查一下，可以通过 `/model` 在两个模型上运行待办列表中的一个任务，并比较 `/usage` 报告的结果。
+在 Claude Code 里快速检查：用 `/model` 在两个模型上跑 backlog 里的同一个任务，比较 `/usage` 报告的结果。
 
 ## 了解更多 {#learn-more}
 
-- [使用 Claude Sonnet 5.5 构建应用](../posts/building-with-claude-sonnet-5-5/) 介绍了何时选择 Sonnet 而非 Opus，以及定价、迁移和调优。
-- [在 Claude 和 Claude Code 中充分发挥 Opus 5.5 的作用](../posts/getting-the-most-out-of-opus-5-5/) 介绍了如何向 Opus 5.5 发出提示以及如何引导长时间运行任务。
-- [在 Opus 5.5 上执行任务的成本](../posts/what-a-task-costs-on-opus-5-5/) 分析了 effort、模型选择和 subagents 对成本的影响。
-- 在 Claude 博客上，[为你的使用场景选择最佳 Claude 模型](https://claude.com/blog/claude-models-explained-choosing-the-best-model-for-your-use-case) 和 [在 Claude Code 中选择模型和 effort level](https://claude.com/blog/claude-model-and-effort-level-in-claude-code) 有更深入的讨论。
-- 在文档中，请参阅 [选择模型](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model)、[优化成本与智能水平](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence)、[Effort](https://platform.claude.com/docs/en/build-with-claude/effort)、Claude Code [模型配置](https://code.claude.com/docs/en/model-config) 和 [subagents](https://code.claude.com/docs/en/sub-agents)。
+- [用 Claude Sonnet 5.5 构建](https://claude.dev/blog/building-with-claude-sonnet-5-5/)讲了什么时候选 Sonnet 而不是 Opus、价格、迁移和调优。
+- [充分发挥 Claude 和 Claude Code 里 Opus 5.5 的能力](https://claude.dev/blog/getting-the-most-out-of-opus-5-5/)讲了提示 Opus 5.5 和引导长时间运行。
+- [Opus 5.5 上一个任务要花多少钱](https://claude.dev/blog/what-a-task-costs-on-opus-5-5/)给 effort、模型选择和子智能体算了价。
+- 在 Claude 博客上，[为你的用例选最好的 Claude 模型](https://claude.com/blog/claude-models-explained-choosing-the-best-model-for-your-use-case)和[在 Claude Code 里选模型与 effort 级别](https://claude.com/blog/claude-model-and-effort-level-in-claude-code)讲得更深。
+- 文档里请看[选择模型](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model)、[成本与智能优化](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence)、[Effort](https://platform.claude.com/docs/en/build-with-claude/effort)、Claude Code [模型配置](https://code.claude.com/docs/en/model-config)和[子智能体](https://code.claude.com/docs/en/sub-agents)。

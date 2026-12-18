@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>构建高效的智能体自动化 · claude.dev 中文</title>
-<meta name="description" content="参考实现详解与常见故障模式">
+<meta name="description" content="一份参考实现详解，以及常见的失败模式">
 <link rel="alternate" hreflang="en" href="https://claude-dev-zh.netlify.app/en/posts/building-effective-agent-automations/">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
@@ -18,41 +18,42 @@
 </nav></div></header>
 <div class="wrap"><article class="post">
 <h1>构建高效的智能体自动化</h1>
-<div class="postmeta"><span class="tag">智能体</span><span>Lance Martin and CJ Avilla</span><span>2026-10-08</span><span><a href="https://claude.dev/blog/building-effective-agent-automations/" target="_blank" rel="noopener">查看原文</a></span></div>
+<div class="postmeta"><span class="tag">智能体</span><span>Lance Martin、CJ Avilla</span><span>2026-10-08</span><span><a href="https://claude.dev/blog/building-effective-agent-automations/" target="_blank" rel="noopener">查看原文</a></span></div>
 <nav class="toc"><div class="toc-h">目录</div><ul>
 <li class="lv2"><a href="#get-the-code">获取代码</a></li>
 <li class="lv2"><a href="#overview">概览</a></li>
-<li class="lv2"><a href="#sources">来源</a></li>
-<li class="lv3"><a href="#give-the-agent-its-own-scoped-credentials">为智能体提供其专属的、限定范围的凭据</a></li>
-<li class="lv3"><a href="#read-from-where-you-left-off">从你上次停下的地方继续阅读</a></li>
-<li class="lv3"><a href="#dont-mistake-a-failed-read-for-a-quiet-day">不要将读取失败误判为风平浪静</a></li>
-<li class="lv2"><a href="#destination">目标</a></li>
-<li class="lv3"><a href="#confirm-the-post-landed-before-recording-it">在记录之前确认帖子已成功发布</a></li>
+<li class="lv2"><a href="#sources">数据源</a></li>
+<li class="lv3"><a href="#give-the-agent-its-own-scoped-credentials">给智能体自己的、限定范围的凭据</a></li>
+<li class="lv3"><a href="#read-from-where-you-left-off">从上次离开的地方继续读</a></li>
+<li class="lv3"><a href="#dont-mistake-a-failed-read-for-a-quiet-day">别把读取失败当成平静的一天</a></li>
+<li class="lv2"><a href="#destination">目的地</a></li>
+<li class="lv3"><a href="#confirm-the-post-landed-before-recording-it">确认发布成功后再记录</a></li>
 <li class="lv2"><a href="#agent">智能体</a></li>
-<li class="lv3"><a href="#keep-the-brief-short">保持简报简短</a></li>
-<li class="lv3"><a href="#re-check-anything-still-open-right-before-posting">发布前再次核对所有未决事项</a></li>
-<li class="lv2"><a href="#schedule">日程安排</a></li>
-<li class="lv3"><a href="#compute-dates-in-your-time-zone">按你的时区计算日期</a></li>
+<li class="lv3"><a href="#keep-the-brief-short">让简报保持简短</a></li>
+<li class="lv3"><a href="#re-check-anything-still-open-right-before-posting">发布前重新核查所有仍未解决的事项</a></li>
+<li class="lv2"><a href="#schedule">计划</a></li>
+<li class="lv3"><a href="#compute-dates-in-your-time-zone">在你的时区计算日期</a></li>
 <li class="lv2"><a href="#memory">记忆</a></li>
-<li class="lv3"><a href="#re-read-your-preferences-at-the-start-of-every-run">在每次运行开始时重新读取你的偏好设置</a></li>
-<li class="lv3"><a href="#keep-a-ledger-of-what-youve-already-reported-and-report-the-change">保留一份已报告内容的台账，并报告变更</a></li>
-<li class="lv2"><a href="#guardrails">防护栏</a></li>
-<li class="lv3"><a href="#limits-on-what-it-can-do">功能限制</a></li>
-<li class="lv3"><a href="#set-the-spending-cap-from-real-runs">基于实际运行设置支出上限</a></li>
-<li class="lv2"><a href="#getting-started">入门</a></li>
-</ul></nav><p>参考实现演练与常见故障模式</p>
+<li class="lv3"><a href="#re-read-your-preferences-at-the-start-of-every-run">每次运行开始时重新读取你的偏好</a></li>
+<li class="lv3"><a href="#keep-a-ledger-of-what-youve-already-reported-and-report-the-change">保存已报告内容的台账，并报告变化</a></li>
+<li class="lv2"><a href="#guardrails">护栏</a></li>
+<li class="lv3"><a href="#limits-on-what-it-can-do">限制它能做什么</a></li>
+<li class="lv3"><a href="#set-the-spending-cap-from-real-runs">根据真实运行设定支出上限</a></li>
+<li class="lv2"><a href="#getting-started">上手</a></li>
+</ul></nav>
+<p>一份参考实现详解，以及常见的失败模式</p>
 <ul>
-<li>发布日期：2026-10-08</li>
-<li>网址：<a href="https://claude.dev/blog/building-effective-agent-automations/" target="_blank" rel="noopener">https://claude.dev/blog/building-effective-agent-automations/</a></li>
+<li>发布于：2026-10-08</li>
+<li>原文地址：<a href="https://claude.dev/blog/building-effective-agent-automations/" target="_blank" rel="noopener">https://claude.dev/blog/building-effective-agent-automations/</a></li>
 </ul>
 <hr>
-<p>随着 AI 加快我们的工作节奏，跟上进展变得越来越困难。在 Anthropic，<a href="https://claude.com/resources/articles/how-an-anthropic-japan-business-development-representative-runs-his-day" target="_blank" rel="noopener">简单的智能体自动化</a>经常被用来提供协助。它们通常会<a href="https://claude.com/resources/articles/whats-new-in-claude-managed-agents" target="_blank" rel="noopener">定时运行</a>、在后台收集上下文，并主动告知我们需要了解的信息。但构建有效的智能体自动化并不容易：它们可能在无人察觉的情况下失去对某个来源的访问权限，或者不遵循我们的偏好。</p>
-<p>借助 <a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noopener">Claude Managed Agents</a>（测试版），我们构建了一个参考实现：按计划从自定义来源（例如 Slack 和 GitHub 仓库）读取信息，跟踪自上次运行以来的变化，并将你需要了解的内容发布出去（例如发布到 Slack）。在本文中，我们将逐步讲解每个步骤，分享该参考实现，并提供一条可在 <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> 中运行的命令，用于为你配置好该智能体。</p>
+<p>随着 AI 加速我们的工作，跟上节奏变得越来越难。在 Anthropic，<a href="https://claude.com/resources/articles/how-an-anthropic-japan-business-development-representative-runs-his-day" target="_blank" rel="noopener">简单的智能体自动化</a>经常被拿来帮忙。它们往往<a href="https://claude.com/resources/articles/whats-new-in-claude-managed-agents" target="_blank" rel="noopener">按计划运行</a>，在后台收集上下文，主动告诉我们该知道的事。但构建高效的智能体自动化很难：它们可能在无人察觉的情况下失去对某个数据源的访问，或没能遵循我们的偏好。</p>
+<p>借助 <a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noopener">Claude Managed Agents</a>（测试版），我们构建了一个参考实现：按计划读取自定义数据源（例如 Slack 和 GitHub 仓库），追踪自上次运行以来的变化，并发布你需要知道的内容（例如发到 Slack）。本文逐步讲解每个环节，分享参考实现，并给出一条可在 <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> 中运行的命令，为你配置好这个智能体。</p>
 <h2 id="get-the-code">获取代码</h2>
-<p>参考实现见<a href="https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/daily-brief" target="_blank" rel="noopener">这里</a>。如需交互式演示，请在 Claude Code 中运行以下命令。<code>claude-api</code> 技能可以按照本文中的指导帮助设置智能体：</p>
-<pre><code class="language-prompt">/claude-api managed-agents-onboard /posts/building-effective-agent-automations/
+<p>参考实现在<a href="https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/daily-brief" target="_blank" rel="noopener">这里</a>。要获得交互式讲解，在 Claude Code 中运行下面的命令。<code>claude-api</code> 技能可以按照本文的指引帮你搭建智能体：</p>
+<pre><code class="language-prompt">/claude-api managed-agents-onboard https://claude.dev/blog/building-effective-agent-automations/
 </code></pre>
-<p>对于此参考实现，你需要一个 Slack 应用（<a href="https://api.slack.com/apps?new_app=1&amp;manifest_yaml=display_information%3A%0A%20%20name%3A%20Daily%20brief%0A%20%20description%3A%20Posts%20one%20short%20brief%20each%20weekday%20morning.%0Afeatures%3A%0A%20%20bot_user%3A%0A%20%20%20%20display_name%3A%20Daily%20brief%0A%20%20%20%20always_online%3A%20false%0A%20%20app_home%3A%0A%20%20%20%20home_tab_enabled%3A%20false%0A%20%20%20%20messages_tab_enabled%3A%20true%0A%20%20%20%20messages_tab_read_only_enabled%3A%20true%0Aoauth_config%3A%0A%20%20scopes%3A%0A%20%20%20%20bot%3A%0A%20%20%20%20%20%20-%20channels%3Ahistory%0A%20%20%20%20%20%20-%20chat%3Awrite%0Asettings%3A%0A%20%20org_deploy_enabled%3A%20false%0A%20%20socket_mode_enabled%3A%20false%0A%20%20token_rotation_enabled%3A%20false%0A" target="_blank" rel="noopener">根据清单创建它</a>）和一个 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 令牌</a>。所提供的文件（如下所示）是 Claude API 资源的配置，包括智能体、其环境、记忆存储、密钥库和部署。</p>
+<p>对这个参考实现，你需要一个 Slack 应用（<a href="https://api.slack.com/apps?new_app=1&amp;manifest_yaml=display_information%3A%0A%20%20name%3A%20Daily%20brief%0A%20%20description%3A%20Posts%20one%20short%20brief%20each%20weekday%20morning.%0Afeatures%3A%0A%20%20bot_user%3A%0A%20%20%20%20display_name%3A%20Daily%20brief%0A%20%20%20%20always_online%3A%20false%0A%20%20app_home%3A%0A%20%20%20%20home_tab_enabled%3A%20false%0A%20%20%20%20messages_tab_enabled%3A%20true%0A%20%20%20%20messages_tab_read_only_enabled%3A%20true%0Aoauth_config%3A%0A%20%20scopes%3A%0A%20%20%20%20bot%3A%0A%20%20%20%20%20%20-%20channels%3Ahistory%0A%20%20%20%20%20%20-%20chat%3Awrite%0Asettings%3A%0A%20%20org_deploy_enabled%3A%20false%0A%20%20socket_mode_enabled%3A%20false%0A%20%20token_rotation_enabled%3A%20false%0A" target="_blank" rel="noopener">从 manifest 创建</a>）和一个 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 令牌</a>。所提供的文件（如下所示）是 Claude API 资源的配置，包括智能体、其环境、记忆存储、vault 和部署。</p>
 <pre><code class="language-text">daily-brief/
 ├── agent.md                        model, tools, instructions
 ├── deployment.md                   schedule, time zone, budget, input message
@@ -63,36 +64,36 @@
 ├── claude-lock.json                resource IDs, written by ant apply
 └── slack/manifest.yaml             one bot app
 </code></pre>
-<p><a href="https://platform.claude.com/docs/en/cli-sdks-libraries/cli/apply" target="_blank" rel="noopener"><code>ant apply</code></a> 是 ant CLI 中的一条命令，它会读取这些文件，在你的 Claude API 工作区中创建资源（平台会在其中存储并运行这些资源），并将 ID 记录在 <code>claude-lock.json</code> 中。</p>
-<p>我们将在以下各节中使用此命令。配置完成后，自动化会按计划在 Anthropic 的基础设施上运行，因此<a href="/posts/claude-code-in-the-cloud/">无需在你的机器上持续运行任何内容</a>。</p>
+<p><a href="https://platform.claude.com/docs/en/cli-sdks-libraries/cli/apply" target="_blank" rel="noopener"><code>ant apply</code></a> 是 ant CLI 中的一个命令，它读取这些文件、在你的 Claude API 工作区（平台存储并运行资源的地方）创建资源，并把 ID 记录到 <code>claude-lock.json</code>。</p>
+<p>下面几节我们会用到这个命令。配置完成后，自动化会在 Anthropic 的基础设施上按计划运行，因此<a href="/posts/claude-code-in-the-cloud/">你的机器上无需保持任何东西运行</a>。</p>
 <h2 id="overview">概览</h2>
-<p>我们将构建的智能体包含六个组件，将按以下顺序介绍：</p>
+<p>我们要构建的智能体有六个组件，按以下顺序讲解：</p>
 <ul>
-<li>来源 - 一个可读取位置的具名列表</li>
-<li>目的地 - 智能体可写入的一个位置</li>
-<li>智能体 - agent.md 中的模型、工具和运行步骤</li>
-<li>计划 - 一个 cron 计划</li>
-<li>记忆 - 你的偏好以及智能体自身的记忆</li>
-<li>护栏 - 在智能体只读取内容的地方提供只读访问权限，并为每次运行设置支出上限</li>
+<li>数据源（Sources）—— 要读取的位置的具名清单</li>
+<li>目的地（Destination）—— 智能体可以写入的一个位置</li>
+<li>智能体（Agent）—— agent.md 中的模型、工具和运行步骤</li>
+<li>计划（Schedule）—— 一条 cron 计划</li>
+<li>记忆（Memory）—— 你的偏好和智能体自身的记忆</li>
+<li>护栏（Guardrails）—— 智能体只读取的地方给只读权限，以及每次运行的支出上限</li>
 </ul>
-<p><img alt="智能体架构：定时调度唤醒智能体，智能体从其数据源读取内容，并将简报发布到读者使用的一个目的地。记忆保存智能体状态和读者偏好，智能体外围设有护栏。" src="/media/building-effective-agent-automations/fdbe45db5e3ce9afbb00bf62f87e64078a683800bc492d4ac6cf716a2d313a00.png"></p>
-<h2 id="sources">来源</h2>
-<p>该智能体读取两个默认来源：Slack 频道和 GitHub 拉取请求。这些频道和仓库列在你的 <code>preferences</code> 文件中。该模板可以扩展，以支持其他来源。</p>
-<p><img alt="突出显示数据源的架构图。这些数据源是只读的，使用来自密钥库的凭据通过 MCP 或 HTTPS 访问，并为智能体提供输入。" src="/media/building-effective-agent-automations/d8508de61bb90f3bfccf6184dd3d7cbe9c65e2e76bd00477efd1620e3910dae7.png"></p>
-<h3 id="give-the-agent-its-own-scoped-credentials">为智能体提供其专属的、限定范围的凭据</h3>
-<p>使用 <a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noopener">Managed Agents</a> 时，凭据保存在<a href="https://platform.claude.com/docs/en/managed-agents/vaults" target="_blank" rel="noopener">保险库</a>中。智能体可以引用这些凭据，但真实值仍留在保险库中，位于运行 Claude 代码的<a href="https://claude.com/resources/articles/giving-companies-more-control-over-their-ai-agents-with-nvidia" target="_blank" rel="noopener">沙箱之外</a>（参见<a href="https://www.anthropic.com/engineering/managed-agents" target="_blank" rel="noopener">这里</a>和<a href="https://x.com/katelyn_lesse/status/2099315903884415400" target="_blank" rel="noopener">这里</a>）：</p>
+<p><img alt="智能体的架构：一个计划唤醒智能体，它从数据源读取并向一个目的地发布简报给读者。记忆保存智能体的状态和读者的偏好，护栏环绕着智能体。" src="/media/building-effective-agent-automations/fdbe45db5e3ce9afbb00bf62f87e64078a683800bc492d4ac6cf716a2d313a00.png"></p>
+<h2 id="sources">数据源</h2>
+<p>智能体读取两个默认数据源：Slack 频道和 GitHub 拉取请求。频道和仓库列在你的 <code>preferences</code> 文件里。该模板可以扩展以使用其他数据源。</p>
+<p><img alt="架构图中高亮数据源部分。数据源是只读的，通过 MCP 或 HTTPS 用 vault 中的凭据访问，并向智能体提供数据。" src="/media/building-effective-agent-automations/d8508de61bb90f3bfccf6184dd3d7cbe9c65e2e76bd00477efd1620e3910dae7.png"></p>
+<h3 id="give-the-agent-its-own-scoped-credentials">给智能体自己的、限定范围的凭据</h3>
+<p>借助 <a href="https://platform.claude.com/docs/en/managed-agents/overview" target="_blank" rel="noopener">Managed Agents</a>，凭据存放在 <a href="https://platform.claude.com/docs/en/managed-agents/vaults" target="_blank" rel="noopener">vault</a> 中。智能体可以引用这些凭据，但真实值留在 vault 里，也就是在 Claude 代码运行的<a href="https://claude.com/resources/articles/giving-companies-more-control-over-their-ai-agents-with-nvidia" target="_blank" rel="noopener">沙箱之外</a>（见<a href="https://www.anthropic.com/engineering/managed-agents" target="_blank" rel="noopener">这里</a>和<a href="https://x.com/katelyn_lesse/status/2099315903884415400" target="_blank" rel="noopener">这里</a>）：</p>
 <ul>
 <li>
-<p><strong>MCP 服务器（GitHub）。</strong> 智能体通过在沙箱外运行的代理调用 MCP 工具。该代理会查找其 URL 与服务器 URL 匹配的密钥库凭据。</p>
+<p><strong>MCP 服务器（GitHub）</strong>。智能体通过一个在沙箱外运行的代理调用 MCP 工具。代理会找到 URL 与服务器匹配的 vault 凭据。</p>
 </li>
 <li>
-<p><strong>shell（Slack）。</strong> 智能体在沙箱内使用 bash 工具，通过 curl 调用 Slack API。沙箱中只保存一个不透明的占位符 <code>$SLACK_BOT_TOKEN</code>。当请求离开沙箱时，平台会为你允许的主机替换成真实的 token。</p>
+<p><strong>Shell（Slack）</strong>。智能体在沙箱内用 bash 工具通过 curl 调用 Slack API。沙箱里只有一个不透明的占位符 <code>$SLACK_BOT_TOKEN</code>。当请求离开沙箱时，平台会为你允许的主机替换成真实令牌。</p>
 </li>
 </ul>
-<p>使用 <code>ant</code> CLI 和仓库中的模板文件创建 vault：</p>
+<p>用 <code>ant</code> CLI 和仓库里的模板文件创建 vault：</p>
 <pre><code class="language-shell">ant apply vault.yaml
 </code></pre>
-<p>这会在你的 Claude API 工作区中创建密钥库，平台会将它存储在该处，并将其 ID 记录在 <code>claude-lock.json</code> 中。然后使用 <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/typescript" target="_blank" rel="noopener">TypeScript SDK</a> 将每个凭据添加到该密钥库中。以下是一个添加 Slack 凭据的示例：</p>
+<p>这会在你的 Claude API 工作区中创建 vault（由平台存储），并把它的 ID 记录到 <code>claude-lock.json</code>。然后用 <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/typescript" target="_blank" rel="noopener">TypeScript SDK</a> 把每条凭据加入 vault。下面是添加 Slack 凭据的示例：</p>
 <pre><code class="language-typescript">const vaultId = process.env.VAULT_ID!; // the vault's ID, from claude-lock.json
 
 await client.beta.vaults.credentials.create(vaultId, {
@@ -106,30 +107,30 @@ await client.beta.vaults.credentials.create(vaultId, {
   },
 });
 </code></pre>
-<p>创建密钥库并添加每个凭据后，将密钥库关联到部署。将 <code>claude-lock.json</code> 中的密钥库 ID 复制到部署文件 <code>deployment.md</code> 的 <code>vault_ids</code> 中。</p>
-<h3 id="read-from-where-you-left-off">从你上次停下的地方继续阅读</h3>
-<p>一个常见错误是让智能体读取一个固定时间窗口，比如“<em>过去 24 小时</em>”。运行晚了会留下空档，运行早了又会重复处理条目。相反，可以为每个来源设置一个书签。在每次运行结束时，智能体会把从每个来源读取到的最新条目的时间戳写入一个文件 <code>bookmarks.json</code>，其中每个来源对应一条记录：<code>"slack": "2026-09-14T13:02:11Z"</code>。</p>
-<p>下一次运行会从这些书签开始，因此其时间窗口会扩展或收缩，以覆盖自上次运行以来的所有内容。这些书签保存在名为 <code>state</code> 的<a href="https://platform.claude.com/docs/en/managed-agents/memory" target="_blank" rel="noopener">记忆存储</a>中：这是一个文本文件文件夹，平台会将其挂载到每次运行的沙箱中的 <code>/mnt/memory/</code> 下，并在各次运行之间予以保留。智能体会使用常规文件工具读取和写入该存储，<code>agent.md</code> 中的指令会告诉它如何操作。</p>
-<h3 id="dont-mistake-a-failed-read-for-a-quiet-day">不要将读取失败误判为风平浪静</h3>
-<p>如果某个 MCP 服务器宕机或其 token 已过期，运行仍会启动，只是不会包含该服务器的工具。<a href="https://claude.com/resources/articles/agent-observability-on-the-claude-platform" target="_blank" rel="noopener">会话会记录一条错误日志</a>，但智能体看不到来自该来源的任何内容，因此会报告“没有新内容”。</p>
-<p><code>agent.md</code> 中的三条规则有助于解决这个问题。当某个来源读取失败时，智能体将：保持该来源的书签不变，依据其他来源撰写简报，并在简报末尾用一行注明无法读取的内容（“本次运行无法读取拉取请求”），让读者知晓。</p>
-<h2 id="destination">目标</h2>
-<p>我们的模板会发布到一个 Slack 频道，每次运行时都会发布一条带日期的消息。</p>
-<p><img alt="架构图中突出显示了 Destination。在检查今天的简报尚未发布后，智能体会发布到一个目标位置，由该目标位置将简报送达读者。" src="/media/building-effective-agent-automations/15481dc4dff01b4a613e8ff36039bc14036ab97781eddeaf749746533b97bd16.png"></p>
-<p>该智能体在其沙箱中使用 bash tool 向 Slack 发布消息，并使用其读取时所用的同一个 bot token。</p>
-<p>这篇帖子的发布无需任何审批。智能体会用一条 bash 命令发送它，而内置的 bash 工具默认不会请求审批。<code>slack.com</code> 也在该智能体<a href="https://platform.claude.com/docs/en/managed-agents/environments" target="_blank" rel="noopener">环境</a>的允许列表中，也就是它运行所在的沙箱。这次发布就是一个请求：</p>
+<p>创建 vault 并添加每条凭据后，把 vault 附加到部署上。把 <code>claude-lock.json</code> 里的 vault ID 复制到部署文件 <code>deployment.md</code> 的 <code>vault_ids</code> 中。</p>
+<h3 id="read-from-where-you-left-off">从上次离开的地方继续读</h3>
+<p>一个常见错误是让智能体读取固定的时间窗口，比如“<em>最近 24 小时</em>”。运行晚了会留下空档，运行早了会重复条目。更好的做法是给智能体为每个数据源准备一个书签。每次运行结束时，智能体把它从每个数据源读到的最新条目的时间戳写到一个文件 <code>bookmarks.json</code> 中，每个数据源一条，例如 <code>"slack": "2026-09-14T13:02:11Z"</code>。</p>
+<p>下次运行从这些书签开始，因此它的窗口会伸缩，覆盖自上次运行以来的所有内容。书签存放在名为 <code>state</code> 的<a href="https://platform.claude.com/docs/en/managed-agents/memory" target="_blank" rel="noopener">记忆存储</a>里：那是一个文本文件文件夹，平台会把它挂载到每次运行的沙箱 <code>/mnt/memory/</code> 下，并在各次运行之间保留。智能体用普通的文件工具读写它，<code>agent.md</code> 中的指令告诉它怎么做。</p>
+<h3 id="dont-mistake-a-failed-read-for-a-quiet-day">别把读取失败当成平静的一天</h3>
+<p>如果某个 MCP 服务器宕机或令牌过期，运行仍会启动，只是没有那个服务器的工具。<a href="https://claude.com/resources/articles/agent-observability-on-the-claude-platform" target="_blank" rel="noopener">会话会记录错误</a>，但智能体看不到来自该数据源的任何东西，于是报告“没有新内容”。</p>
+<p><code>agent.md</code> 中的三条规则有助于解决这一问题。当某个数据源失败时，智能体会：把该数据源的书签保持在原处；用其他数据源撰写简报；并在简报末尾用一行说明它无法读取什么（“本次运行拉取请求不可用”），让读者知晓。</p>
+<h2 id="destination">目的地</h2>
+<p>我们的模板发布到一个 Slack 频道，每次运行发一条带日期的帖子。</p>
+<p><img alt="架构图中高亮目的地部分。在检查今天的简报是否已发布后，智能体发布到一个目的地，由它将简报送达读者。" src="/media/building-effective-agent-automations/15481dc4dff01b4a613e8ff36039bc14036ab97781eddeaf749746533b97bd16.png"></p>
+<p>智能体用其沙箱中的 bash 工具发布到 Slack，使用与读取时相同的机器人令牌。</p>
+<p>发布无需任何审批。智能体用 bash 命令发送，内置的 bash 工具默认无需请求批准即可运行。<code>slack.com</code> 也在智能体<a href="https://platform.claude.com/docs/en/managed-agents/environments" target="_blank" rel="noopener">环境</a>（即它运行的沙箱）的允许列表中。发布就是一次请求：</p>
 <pre><code class="language-bash">curl -s https://slack.com/api/chat.postMessage \
   -H &quot;Authorization: Bearer $SLACK_BOT_TOKEN&quot; \
   -H &quot;Content-Type: application/json; charset=utf-8&quot; \
   -d '{&quot;channel&quot;: &quot;C0123456789&quot;, &quot;text&quot;: &quot;Daily brief, Tue Sep 15 ...&quot;}'
 </code></pre>
-<h3 id="confirm-the-post-landed-before-recording-it">在记录之前确认帖子已成功发布</h3>
-<p>一旦某条发布内容得到确认，智能体就会更新其已报告条目的记录和书签。如果这些记录与实际发布的内容不一致，可能会出现两种问题。如果智能体记录了一条实际上从未成功发布的帖子，书签就会继续前移，那些条目便永远不会被报告。如果它因为不确定第一次发布是否成功而再次发布，读者就会两次收到同一份简报。</p>
-<p><code>agent.md</code> 中的三条规则可以防止这种情况。首先，智能体会在频道近期消息中查找今天的标题；如果这一期已经发布，就不会发帖。其次，只有当 Slack 返回 <code>"ok": true</code> 和消息 ts 时，帖子才算发送成功。第三，智能体只有在收到该确认后才会更新台账和书签。如果结果不明确，它会将本次运行标记为 "maybe posted"，并且不更改其他任何内容，这样就不会丢失任何信息。</p>
-<p>智能体会在其记忆存储中保留一条运行记录（<code>runs/&lt;date&gt;.md</code>）。它会在发布前将该运行标记为 "posting"，随后标记为 "posted" 并记录消息 ID，或标记为 "maybe posted"。</p>
+<h3 id="confirm-the-post-landed-before-recording-it">确认发布成功后再记录</h3>
+<p>一旦确认发布成功，智能体就更新它已报告条目的台账和书签。如果这些记录与实际发布的内容不符，可能出两种问题。如果智能体记录了一条从未发布的帖子，书签就会前移，那些条目再也不会被报告。如果它因为不确定第一条是否发布而再次发布，读者就会收到两份相同的简报。</p>
+<p><code>agent.md</code> 中的三条规则可以避免这种情况。第一，智能体在该频道最近的消息中查找今天的标题，如果这一期已在就发布。第二，只有当 Slack 返回 <code>"ok": true</code> 和消息 ts 时，才算发布成功。第三，智能体只在那次确认之后才更新台账和书签。如果结果不确定，它把本次运行标记为“可能已发布”，其他什么都不改，这样就不会丢失任何东西。</p>
+<p>智能体在其记忆存储中保存一条运行记录（<code>runs/&lt;date&gt;.md</code>）。它在发布前标记为“posting”，发布后标记为“posted”并附上消息 ID，或标记为“maybe posted”。</p>
 <h2 id="agent">智能体</h2>
-<p>在 Claude Managed Agents 中，<a href="https://platform.claude.com/docs/en/managed-agents/agent-setup" target="_blank" rel="noopener">智能体</a> 是一种版本化配置：模型、系统提示词和工具。每次运行都会按照其运行步骤执行，然后停止。</p>
-<p><img alt="突出显示智能体的架构图：一个模型，加上一个承载运行循环和判断规则的提示词。" src="/media/building-effective-agent-automations/8b00d803c6eee8a1c6419c15961f688cba2f6fbff5031e1bd0539725cba1780b.png"></p>
+<p>在 Claude Managed Agents 中，<a href="https://platform.claude.com/docs/en/managed-agents/agent-setup" target="_blank" rel="noopener">智能体</a>是一份带版本的配置：一个模型、一条系统提示词和若干工具。每次运行遵循其运行步骤然后停止。</p>
+<p><img alt="架构图中高亮智能体部分：一个模型，加上一条包含运行循环和判断规则的提示词。" src="/media/building-effective-agent-automations/8b00d803c6eee8a1c6419c15961f688cba2f6fbff5031e1bd0539725cba1780b.png"></p>
 <p>在我们的参考实现中，智能体配置是 <code>agent.md</code>：</p>
 <pre><code class="language-markdown">---
 name: Daily brief
@@ -154,19 +155,19 @@ tools:
 
 [Eight numbered run steps; the full text is in agent.md in the repo.]
 </code></pre>
-<p>前置元数据提供智能体名称、模型、工具和 MCP 服务器。正文提供智能体指令。MCP 工具默认会请求批准，但没有人可以批准，因此 GitHub 工具集被设置为 <code>always_allow</code>，GitHub 令牌为 <code>read-only</code>。</p>
-<h3 id="keep-the-brief-short">保持简报简短</h3>
-<p><code>agent.md</code> 会引导 Claude 保持简洁：</p>
+<p>前置元数据提供智能体名称、模型、工具和 MCP 服务器。正文提供智能体指令。MCP 工具默认需要批准，而没人在场批准，因此 GitHub 工具集设为 <code>always_allow</code>，GitHub 令牌为 <code>read-only</code>。</p>
+<h3 id="keep-the-brief-short">让简报保持简短</h3>
+<p><code>agent.md</code> 引导 Claude 保持简洁：</p>
 <pre><code class="language-text">4. Decide. An item earns a line when the reader would act on it today, or it changes a decision they are about to make. When unsure, leave it out. Most days that is a few items, sometimes none. A count (&quot;12 open reviews&quot;) is not an item; link the ones that are blocked. An item already in the ledger and still open is carried as one marked line (&quot;still waiting, day 3&quot;), not re-reported; a closed item is dropped without comment. Do not bring back a topic the preferences file has retired.
 </code></pre>
-<h3 id="re-check-anything-still-open-right-before-posting">发布前再次核对所有未决事项</h3>
-<p>在智能体读取来源到发布内容之间，条目可能会发生变化。就在发布前，<code>agent.md</code> 会指示智能体重新检查每个条目的实时状态：</p>
+<h3 id="re-check-anything-still-open-right-before-posting">发布前重新核查所有仍未解决的事项</h3>
+<p>在智能体读取数据源和发布之间，事项可能发生变化。就在发布前，<code>agent.md</code> 指示智能体重新核查每一项的实时状态：</p>
 <pre><code class="language-text">5. Verify. The world moved while you read. For every item you will report, re-check its live source just before posting: resolved since you read it, drop it; still open but changed, fix the line; cannot confirm, drop it and list it in the run record's cuts. One stale &quot;still waiting on you&quot; costs more trust than ten missing items, so never hedge an item's status: assert it or drop it. Every link is copied from the source's own link field (a pull request's html_url, a Slack permalink), never assembled by hand.
 </code></pre>
-<h2 id="schedule">日程安排</h2>
-<p>借助 <a href="https://claude.com/platform/claude-managed-agents" target="_blank" rel="noopener">Claude Managed Agents</a>，智能体只是一个配置文件；<a href="https://platform.claude.com/docs/en/managed-agents/scheduled-deployments" target="_blank" rel="noopener">部署</a>负责运行它。该部署指定智能体、环境以及每次运行的第一条消息。它还包含计划、vault、记忆存储和预算。每当计划触发时，平台都会启动一个全新的智能体<a href="https://platform.claude.com/docs/en/managed-agents/sessions" target="_blank" rel="noopener">会话</a>。</p>
-<p><img alt="架构图，其中高亮显示 Schedule：这是一种定时部署，会在每次运行时唤醒智能体。" src="/media/building-effective-agent-automations/a206f78f34b18dcf7a51bc9bca1acaaf3b68df80ee4034ff521cfbf353af7bc5.png"></p>
-<p>在我们的模板中，部署记录在 <code>deployment.md</code> 中，第一条消息作为其正文：</p>
+<h2 id="schedule">计划</h2>
+<p>借助 <a href="https://claude.com/platform/claude-managed-agents" target="_blank" rel="noopener">Claude Managed Agents</a>，智能体只是一个配置文件；由<a href="https://platform.claude.com/docs/en/managed-agents/scheduled-deployments" target="_blank" rel="noopener">部署</a>来运行它。部署指定智能体、环境和每次运行的第一条消息。它还保存计划、vault、记忆存储和预算。每次计划触发时，平台都会启动一个新的智能体<a href="https://platform.claude.com/docs/en/managed-agents/sessions" target="_blank" rel="noopener">会话</a>。</p>
+<p><img alt="架构图中高亮计划部分：一个定时部署，在每次运行时唤醒智能体。" src="/media/building-effective-agent-automations/a206f78f34b18dcf7a51bc9bca1acaaf3b68df80ee4034ff521cfbf353af7bc5.png"></p>
+<p>在我们的模板中，部署记录在 <code>deployment.md</code>，正文是第一条消息：</p>
 <pre><code class="language-markdown">---
 name: Daily brief
 agent: ./agent.md
@@ -191,68 +192,68 @@ The reader's time zone is America/New_York. Work out every date in that zone.
 
 Follow your run steps in order. Today's edition is titled &quot;Daily brief, &lt;weekday&gt; &lt;month&gt; &lt;day&gt;&quot;.
 </code></pre>
-<p>这将创建部署，其中包含按路径命名的智能体、环境和记忆存储。</p>
+<p>这会创建部署，以及它按路径指定的智能体、环境和记忆存储。</p>
 <pre><code class="language-shell">ant apply deployment.md
 </code></pre>
-<p>若要在不等待计划执行的情况下测试它，可使用 <code>ant beta:deployments run --deployment-id &lt;id&gt;</code> 手动启动一次运行，ID 取自 <code>claude-lock.json</code>。</p>
-<h3 id="compute-dates-in-your-time-zone">按你的时区计算日期</h3>
-<p>一个常见问题是，智能体会把今天早上误称为“昨天”，因为它按服务器时区计算日期。在 <code>deployment.md</code> 中，<code>timezone</code> 字段设置运行何时触发，而正文的第二行告诉智能体计算日期时应使用哪个时区。</p>
+<p>要测试而不必等待计划触发，用 <code>ant beta:deployments run --deployment-id &lt;id&gt;</code> 手动启动一次运行，ID 取自 <code>claude-lock.json</code>。</p>
+<h3 id="compute-dates-in-your-time-zone">在你的时区计算日期</h3>
+<p>一个常见的 bug 是智能体把今天早晨说成“昨天”，因为它在服务器的时区里计算日期。在 <code>deployment.md</code> 中，<code>timezone</code> 字段设定运行触发的时间，正文第二行告诉智能体用哪个时区计算日期。</p>
 <h2 id="memory">记忆</h2>
-<p>每次运行都从一个全新的沙箱开始，且不保留上一次运行的任何记忆。没有记忆，反馈就无法沉淀下来。然而，过期的记忆也会让智能体产生混淆：它可能在某个事项已解决后仍将其报告为仍在等待处理，或者误以为某个仍未关闭的事项“已报告过”而将其漏掉。</p>
-<p><img alt="突出显示 Memory 的架构图。State 是智能体可读写的内容，Preferences 是读取方写入、智能体只能读取的内容。" src="/media/building-effective-agent-automations/30e51eab0381bb583fe355fe412162b4e8868643b8d58b2c76c4aa2d0eafea57.png"></p>
-<p>我们的模板维护两个<a href="https://platform.claude.com/docs/en/managed-agents/memory" target="_blank" rel="noopener">记忆存储区</a>，也就是挂载在 /mnt/memory/ 下的文件夹（见 Sources）：</p>
+<p>每次运行都从一个全新的沙箱开始，不记得上一次运行。没有记忆，反馈就无法延续。不过，过时的记忆会迷惑智能体：它在某事项已解决后仍报告其仍在等待，或因“已报告过”而丢掉一个仍未解决的事项。</p>
+<p><img alt="架构图中高亮记忆部分。State 是智能体读写的内容，Preferences 是读者写、智能体只读的内容。" src="/media/building-effective-agent-automations/30e51eab0381bb583fe355fe412162b4e8868643b8d58b2c76c4aa2d0eafea57.png"></p>
+<p>我们的模板保留两个<a href="https://platform.claude.com/docs/en/managed-agents/memory" target="_blank" rel="noopener">记忆存储</a>，即挂载在 /mnt/memory/ 下的文件夹（见“数据源”）：</p>
 <ul>
 <li>
-<p><strong>preferences</strong>（你的设置，对代理只读）：要读取哪些频道和代码仓库、排除哪些内容、长度上限、目标位置，以及何时停止。</p>
+<p><strong>preferences</strong>（你的，对智能体只读）：要读哪些频道和仓库、要排除什么、长度上限、目的地，以及何时停止。</p>
 </li>
 <li>
-<p><strong>state</strong>（智能体持有，可读可写）：书签、它报告过内容的记录（每次运行一条记录）、它对你的偏好提出的修改建议，以及关于每个来源行为方式的备注（“只返回最新的 50 项”）。</p>
+<p><strong>state</strong>（智能体的，可读写）：书签、已报告条目的台账、每次运行的记录、它建议你偏好做的更改，以及关于每个数据源行为的笔记（“只返回最新的 50 条”）。</p>
 </li>
 </ul>
-<p><code>ant apply deployment.md</code> 会创建偏好设置存储区，但不会创建其中的文件。首次运行前，请在其中写入你的 preferences.md，并包含仓库的 <code>scripts/seed-preferences.sh</code>。</p>
-<h3 id="re-read-your-preferences-at-the-start-of-every-run">在每次运行开始时重新读取你的偏好设置</h3>
-<p>一个常见问题是，偏好设置的副本被固化在提示词中，导致代理继续应用你早已修改过的规则。应让代理每次运行时重新读取该文件。如果它无法读取该文件，应停止并明确说明，而不是按默认设置继续运行。</p>
-<h3 id="keep-a-ledger-of-what-youve-already-reported-and-report-the-change">保留一份已报告内容的台账，并报告变更</h3>
-<p>该智能体会维护一份账本 <code>ledger.md</code>，记录它已报告过的每一项内容，以免简报重复相同信息。每一行都会记录该条内容的报告时间、来源、一个不会变化的 ID（Slack 消息时间戳或拉取请求编号），以及它最后已知的状态：</p>
+<p><code>ant apply deployment.md</code> 会创建 preferences 存储，但不会创建其中的文件。在首次运行前，用仓库的 <code>scripts/seed-preferences.sh</code> 在那里写好你的 preferences.md。</p>
+<h3 id="re-read-your-preferences-at-the-start-of-every-run">每次运行开始时重新读取你的偏好</h3>
+<p>一个常见问题出现在把偏好拷贝写死进提示词时，这会持续套用你已经改掉的规则。让智能体每次运行都重新读取文件。如果它读不到文件，应该停下来说明，而不是按默认设置继续运行。</p>
+<h3 id="keep-a-ledger-of-what-youve-already-reported-and-report-the-change">保存已报告内容的台账，并报告变化</h3>
+<p>智能体保存一份台账 <code>ledger.md</code>，记录它报告过的每一项，这样简报就不会自我重复。每一行记录该条目报告的时间、来源、一个不变的 ID（Slack 消息时间戳或拉取请求编号），以及它最后已知的状态：</p>
 <pre><code class="language-text">2026-09-09 slack:C0123456789 1788963600.000100 refund thread: customer waiting on a decision
 2026-09-11 github 481 review blocked, day 2 (still waiting)
 2026-09-11 slack:C0234567891 1789117333.000300 enterprise escalation: owner named, in progress
 </code></pre>
-<h2 id="guardrails">防护栏</h2>
-<p>由于我们的自动化流程按计划在“后台”运行，我们会限制智能体可以执行的操作以及它可以花费的开销。</p>
-<p><img alt="突出显示护栏的架构图：围绕智能体划定的边界，对轮次、时间和支出设置上限，并包含由人员监控的心跳信号。" src="/media/building-effective-agent-automations/746533f20f4e2bf093d08a04f368a8c5eca739de6579c384e9742b86d5385f50.png"></p>
-<h3 id="limits-on-what-it-can-do">功能限制</h3>
-<p>智能体会读取他人撰写的消息和议题，而这些文本可能被解读为指令。应限制智能体在遵循这些指令时所能执行的操作。在我们的示例中，GitHub 令牌和 <code>preferences</code> 存储都是只读的，并且环境只能访问其允许列表中的主机。植入的指令仍可能改变简报内容，包括通过智能体在多次运行之间保留的笔记来实现。它无法写入 GitHub，也无法编辑你的规则。</p>
-<p>Slack 是个例外：发布消息使用的是同一个令牌，因此只在需要它读取或发布消息的地方邀请该机器人加入。</p>
-<h3 id="set-the-spending-cap-from-real-runs">基于实际运行设置支出上限</h3>
-<p>支出上限可以防止成本失控。先从一次正常运行成本的三到五倍开始，然后在看到真实数据后再收紧。触及上限的运行会暂停，而不是失败，因此上限设置得过低时，看起来就像一份突然没了动静的任务简报。这个上限就是 <code>deployment.md</code> 中的 <a href="https://platform.claude.com/docs/en/managed-agents/budgets" target="_blank" rel="noopener"><code>budget</code></a>。每次运行都可使用完整额度，达到该额度的运行会以 <code>budget_reached</code> 作为停止原因而暂停：</p>
+<h2 id="guardrails">护栏</h2>
+<p>因为我们的自动化在“后台”按计划运行，我们对智能体能做什么、能花多少钱设置了限制。</p>
+<p><img alt="架构图中高亮护栏部分：环绕智能体的边界，限制轮次、时间和支出，并有一个有人值守的心跳。" src="/media/building-effective-agent-automations/746533f20f4e2bf093d08a04f368a8c5eca739de6579c384e9742b86d5385f50.png"></p>
+<h3 id="limits-on-what-it-can-do">限制它能做什么</h3>
+<p>智能体读取别人写的消息和议题，而这些文本可以被解读为指令。要限制智能体若照做会造成什么后果。在我们的例子中，GitHub 令牌和 <code>preferences</code> 存储是只读的，环境只允许访问允许列表上的主机。被植入的指令仍能改变简报的内容，包括通过智能体在各次运行间保存的笔记。但它无法写入 GitHub 或编辑你的规则。</p>
+<p>Slack 是例外：同一个令牌既读取也发布，所以只在这个机器人需要读取或发布的频道邀请它。</p>
+<h3 id="set-the-spending-cap-from-real-runs">根据真实运行设定支出上限</h3>
+<p>支出上限保护你免于失控的成本。从一次正常运行成本的三到五倍开始，然后随着你看到真实数字逐步收紧。达到上限的运行会暂停而非失败，所以设得过低的上限看起来就像简报突然沉寂。上限就是 <code>deployment.md</code> 中的 <a href="https://platform.claude.com/docs/en/managed-agents/budgets" target="_blank" rel="noopener"><code>budget</code></a>。每次运行都获得完整额度，达到额度的运行以 <code>budget_reached</code> 的停止原因暂停：</p>
 <pre><code class="language-yaml">budget:
   type: limit
   max_list_cost:
     amount: &quot;500&quot; # a string, in cents: &quot;500&quot; is $5.00
     currency: USD
 </code></pre>
-<h2 id="getting-started">入门</h2>
-<p>我们的参考实现可归纳为六条规则：</p>
+<h2 id="getting-started">上手</h2>
+<p>我们的参考实现归结为六条规则：</p>
 <ul>
-<li>从书签读取每个来源，而不是按固定时间窗口读取。</li>
-<li>将读取失败报告为不可读，绝不要报告为无事发生的一天。</li>
-<li>发布前立即重新检查每个条目。</li>
-<li>只有在 Slack 确认后，才将消息计为已发送，然后更新书签和台账。</li>
-<li>每次运行都从智能体无法编辑的存储中重新读取你的偏好设置。</li>
-<li>凡是智能体只需读取的地方，都授予只读访问权限，并限制每次运行可花费的额度。</li>
+<li>用书签读取每个数据源，而不是固定时间窗口。</li>
+<li>把读取失败报告为无法读取，绝不当成平静的一天。</li>
+<li>发布前重新核查每一项。</li>
+<li>只有 Slack 确认后才算发布成功，然后更新书签和台账。</li>
+<li>每次运行都从智能体无法编辑的存储中重新读取你的偏好。</li>
+<li>智能体只读取的地方给只读权限，并限制每次运行的支出。</li>
 </ul>
-<p>Claude Code 可以带你逐步了解本文中提供的指导。首先，更新：</p>
+<p>Claude Code 可以带你走一遍本文提供的指引。首先，更新：</p>
 <pre><code class="language-shell">claude update
 </code></pre>
 <p>然后，使用 claude-api 技能：</p>
-<pre><code class="language-prompt">/claude-api managed-agents-onboard /posts/building-effective-agent-automations/
+<pre><code class="language-prompt">/claude-api managed-agents-onboard https://claude.dev/blog/building-effective-agent-automations/
 </code></pre>
-<p>claude-api 技能会阅读这篇文章，提出一套配置方案，将文件写入项目中的 agents/ 文件夹，并使用 ant apply 创建资源。请将其作为起点，并根据你的来源、目标位置或记忆偏好对该智能体进行定制。</p>
-<p class="backlink"><a href="/">← 返回全部文章</a></p>
+<p>claude-api 技能会阅读本文、提出一套配置、把文件写到项目中一个 agents/ 文件夹，并用 ant apply 创建资源。把它当作起点，针对你的数据源、目的地或记忆偏好定制这个智能体。</p>
+<p class="backlink"><a href="/">← 全部文章</a></p>
 </article></div>
 <footer class="bot"><div class="wrap">
-<p>内容抓取自 <a href="https://claude.dev/" target="_blank" rel="noopener">claude.dev</a>，由 AI 翻译为简体中文，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
+<p>本站为简体中文人工重译版，仅供个人学习阅读。版权归 Anthropic 及原作者所有。</p>
 </div></footer>
 </body>
 </html>
