@@ -161,7 +161,7 @@ def article_page(meta, rows, titles):
     heads = parse_headings(body, slug)
     content = render_zh(body, slug, heads)
     page = HEAD.format(
-        title=f'{esc(title)} · claude.dev',
+        title=f'{esc(title)} · ForesAi',
         desc=esc(sub),
         alt=f'{SITE}/en/posts/{slug}/',
         alt_path=f'/en/posts/{slug}/',
@@ -200,7 +200,7 @@ def index_page(rows):
     chips = ''.join(
         f'<button class="chip{" on" if c == "all" else ""}" data-cat="{c}">'
         f'{zh[c]}</button>' for c in cats)
-    page = HEAD.format(title='claude.dev · 文章合集',
+    page = HEAD.format(title='ForesAi · 文章合集',
                        desc='claude.dev 全部文章的中文翻译',
                        alt=f'{SITE}/en/', alt_path='/en/', css=CSS_URL)
     page += '<div class="wrap">\n<section class="hero">\n'

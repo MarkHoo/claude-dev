@@ -122,7 +122,7 @@ def article_page(meta, rows, titles):
     heads = render._headings(body, slug, '/media', '/en/posts')
     content = render.render_body(body, slug, link='/en/posts', clean=True)
     page = HEAD.format(
-        title=f'{esc(title)} · claude.dev',
+        title=f'{esc(title)} · ForesAi',
         desc=esc(sub),
         alt=f'{SITE}/posts/{slug}/',
         alt_path=f'/posts/{slug}/',
@@ -160,7 +160,7 @@ def index_page(rows):
     chips = ''.join(
         f'<button class="chip{" on" if c == "all" else ""}" data-cat="{c}">'
         f'{"All" if c == "all" else c}</button>' for c in cats)
-    page = HEAD.format(title='claude.dev · Articles', desc='English articles from claude.dev',
+    page = HEAD.format(title='ForesAi · Articles', desc='English articles from claude.dev',
                        alt=f'{SITE}/', alt_path='/', css=CSS_URL)
     page += '<div class="wrap">\n<section class="hero">\n'
     page += ('<div class="search"><input id="q" type="search" placeholder="Search title, author, summary…" '
@@ -204,7 +204,7 @@ NOT_FOUND = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Page not found · claude.dev</title>
+<title>Page not found · ForesAi</title>
 <meta name="description" content="404">
 <link rel="alternate" hreflang="zh-CN" href="{site}/404.html">
 <link rel="stylesheet" href="{css}">
